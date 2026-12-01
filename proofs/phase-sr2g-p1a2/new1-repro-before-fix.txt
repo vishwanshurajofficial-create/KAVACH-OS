@@ -1,0 +1,3 @@
+EXPLOITED  A: attacker anchor smuggled into verify()  [ok=true authorization=undefined reason=none]
+EXPLOITED  B: attacker publicKey smuggled into verifyHistorical()  [ok=true authorization=false reason=none]
+RESULT: verifier accepts attacker-supplied trust material

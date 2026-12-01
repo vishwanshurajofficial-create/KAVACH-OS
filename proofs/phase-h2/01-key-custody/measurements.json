@@ -1,0 +1,39 @@
+{
+  "machine": {
+    "identities": "0",
+    "identityListing": "     0 valid identities found"
+  },
+  "adhocIdentity": {
+    "cdhashSameBytesRun1": "bf27c0dec0ae6eaacc58eecd5d9d29b6e5d9e2c4",
+    "cdhashSameBytesRun2": "c7bc20de2708795972817cb3d9182aed4919359d",
+    "cdhashAfterOneLineChange": "3c75600c057f3ac1e2b9fb695a92342d7c7e4120",
+    "stableAcrossResigning": false,
+    "designatedRequirement": "cdhash H\"bf27c0dec0ae6eaacc58eecd5d9d29b6e5d9e2c4\"",
+    "interpretation": "an ad-hoc identity is a cdhash, not a name: re-signing the same bytes yields a different requirement, so nothing can be pinned to it"
+  },
+  "keychainDefaultAcl": {
+    "add": "rc=0",
+    "readByCreatorTool": "(secret returned)",
+    "exitCode": 0,
+    "interpretation": "the creating application is trusted by default, so any same-uid process that can run the creator reads the item"
+  },
+  "keychainPinnedAcl": {
+    "add": "rc=0",
+    "readByUntrustedTool": "(no output)",
+    "secretLeaked": false,
+    "exitCode": 142,
+    "interpretation": "an item pinned to another application blocks the untrusted reader pending user approval; the blocked read is a speed bump, not a boundary, because a user can approve it"
+  },
+  "secureEnclave": {
+    "buildStatus": 0,
+    "unsigned": "{\"status\":-34018,\"probe\":\"secure-enclave-generate\",\"errorCode\":-34018,\"error\":\"The operation couldn’t be completed. (OSStatus error -34018 - failed to add key to keychain: <SecKeyRef:('com.apple.setoken') 0x104abb3e0>)\"} ",
+    "adhocBinary": "{\"status\":-34018,\"probe\":\"secure-enclave-generate\",\"errorCode\":-34018,\"error\":\"The operation couldn’t be completed. (OSStatus error -34018 - failed to add key to keychain: <SecKeyRef:('com.apple.setoken') 0x102e48050>)\"} ",
+    "adhocBundle": "{\"status\":-34018,\"probe\":\"secure-enclave-generate\",\"errorCode\":-34018,\"error\":\"The operation couldn’t be completed. (OSStatus error -34018 - failed to add key to keychain: <SecKeyRef:('com.apple.setoken') 0x101200780>)\"} ",
+    "errorCode": "-34018 errSecMissingEntitlement",
+    "interpretation": "SEP key creation needs a signed identity with an entitlement; every ad-hoc state returns errSecMissingEntitlement"
+  },
+  "hybrid": {
+    "available": false,
+    "reason": "C stores an SEP-wrapped key in an ACL-pinned item: it needs both B (an entitlement) and a stable A (a non-adhoc requirement)"
+  }
+}

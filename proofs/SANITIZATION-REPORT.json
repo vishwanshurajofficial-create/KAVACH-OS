@@ -1,0 +1,161 @@
+{
+  "generatedBy": "scripts/sanitize-evidence.mjs",
+  "placeholders": {
+    "$REPO_ROOT": "the repository root",
+    "$HOME": "the developer home directory",
+    "$FIXTURE_ROOT": "a temporary fixture directory",
+    "$HOST": "the machine hostname",
+    "$USER": "the account name"
+  },
+  "rule": "only path-shaped strings are replaced; values, counts, hashes and receipt identifiers are untouched",
+  "note": "proposed service account name /Users/_kavachcore is a design proposal and is preserved on purpose",
+  "files": [
+    {
+      "file": "proofs/phase-i-c/claude-managed-results.json",
+      "substitutions": 12,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 0,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "e00ef65020b5620415f33bfdb5529f84341ba01d3ae0fadfbda74d7576f52710",
+      "outputSha256": "2c8947b6389f0d5b6ee9db9fb854bf1b55d743a40ef500f8c8dfba3b2fd48d48"
+    },
+    {
+      "file": "proofs/phase-h0/02-app-sandbox/run.json",
+      "substitutions": 10,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 0,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "0945263422c387608dd39ce4b921458bfa9db23e12e761370302909779f22257",
+      "outputSha256": "b167b6d26ae0280cc75c4a2458a410ace1976980ca01d5a2ce59ebc8d3421365"
+    },
+    {
+      "file": "proofs/phase-i/generic-runtime-results.json",
+      "substitutions": 4,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 0,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "15fee3d63b666b99f13eda706ac49eebd421c60beee9248f7936bcb1058252e0",
+      "outputSha256": "e402f10c65f68f6be5a12e579c21e5a4ecd427c34b319a646f13c63a00a88e02"
+    },
+    {
+      "file": "proofs/phase-h1/03-protected-storage/run-self-test.json",
+      "substitutions": 4,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 2,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "d22d34affd1ebc4de30a1f93dc1fc6265e9b047af388d75f8fbe809e6851424d",
+      "outputSha256": "2dccd11005e84aa550c02cbfe0e9f7646edc5d22f996b007f95e59e476e8f528"
+    },
+    {
+      "file": "proofs/phase-h2/02-adversarial/results.json",
+      "substitutions": 8,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 4,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "a20b36fe5faa7f4de56852c945c351f3ff32736648c8400b83fc4b0426af825c",
+      "outputSha256": "5f9d51c3205ba42cf2510617c028e5f7caf95b4f2397cc4030b8f59c6816e515"
+    },
+    {
+      "file": "proofs/phase-h0/09-acceptance/checks.json",
+      "substitutions": 1,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 0,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "186d3ce2d8ebe9cd442d0e769d0f6c356ac798590563a1b246f767c989c5cd1e",
+      "outputSha256": "bdd5abf4b5982f53c945839f82f01ff44b0a41be7c075af9606a2de2d6056118"
+    },
+    {
+      "file": "proofs/phase-sr2f/baseline.json",
+      "substitutions": 1,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 0,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "0127dbdab392eaa0e6d7e2246555c18d8d6b1928755e659703b4828174336bcf",
+      "outputSha256": "d9704ebe99466da1a4ee5aa8526247f23a26d3b7db9e68c4ab8ca7e7f7a1a9b1"
+    },
+    {
+      "file": "proofs/phase-sr2f/a2-a3-results.json",
+      "substitutions": 0,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 0,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "197fa58c01ff802ab3de68343ef4c353f51ac90cdfba60014fc2ad1b2181aea0",
+      "outputSha256": "197fa58c01ff802ab3de68343ef4c353f51ac90cdfba60014fc2ad1b2181aea0"
+    },
+    {
+      "file": "proofs/phase-sr2f/f1-results.json",
+      "substitutions": 0,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 0,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "70b9bb063e67d3a508737fa63c3c860e80d2dd530aa5e9847d32b0f36ba18cdd",
+      "outputSha256": "70b9bb063e67d3a508737fa63c3c860e80d2dd530aa5e9847d32b0f36ba18cdd"
+    },
+    {
+      "file": "proofs/phase-sr2f/trust-authority-results.json",
+      "substitutions": 0,
+      "leavesUnchanged": true,
+      "identityLeavesPreserved": true,
+      "identityLeafCount": 0,
+      "differences": [],
+      "parses": true,
+      "absoluteDeveloperPathsRemaining": false,
+      "sourceSha256": "d750b89f5fe51ecdc6f4ee848498087c0b633b00cb7f64f1da0ad733c22085ac",
+      "outputSha256": "d750b89f5fe51ecdc6f4ee848498087c0b633b00cb7f64f1da0ad733c22085ac"
+    }
+  ],
+  "text": [
+    {
+      "file": "proofs/phase-h0/01-baseline/evidence.md",
+      "substitutions": 1,
+      "remainingDeveloperPaths": []
+    },
+    {
+      "file": "proofs/phase-h0/07-signing/codesign.txt",
+      "substitutions": 19,
+      "remainingDeveloperPaths": []
+    },
+    {
+      "file": "proofs/phase-h1/02-launchd/feasibility.md",
+      "substitutions": 1,
+      "remainingDeveloperPaths": []
+    },
+    {
+      "file": "KAVACH-SUBMISSION-READINESS-REPORT.md",
+      "substitutions": 2,
+      "remainingDeveloperPaths": []
+    },
+    {
+      "file": "PHASE-H1-ARCHITECTURE-DECISION.md",
+      "substitutions": 1,
+      "remainingDeveloperPaths": []
+    }
+  ]
+}

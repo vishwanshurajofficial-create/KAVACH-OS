@@ -1,0 +1,42 @@
+✔ service uid is allocated inside the role range and never the agent uid (0.8055ms)
+✔ service uid allocation skips taken and reserved ids (0.122125ms)
+✔ identity collision is refused, not renamed (0.119791ms)
+✔ service principal validation rejects root, the agent uid, and gid mismatch (0.202625ms)
+✔ ownership matrix keeps the socket open and the state closed (0.1ms)
+✔ the core executable named by the contract is the service entrypoint (0.152958ms)
+✔ security mode requires the separate principal and fails closed (0.104ms)
+✔ service state machine refuses an unknown transition (0.093125ms)
+✔ trust document accepts helpers and a matching core signing identity (3.183459ms)
+✔ trust document refuses an unknown field and a core-signing mismatch (0.236ms)
+✔ trust verifier classifies an unknown key as unauthorized (1.665792ms)
+✔ trust verifier refuses a record whose current key is also archived (1.122792ms)
+✔ fresh and historical state are distinguished before start (0.911042ms)
+✔ service state directory allowlist rejects stray files (0.673334ms)
+✔ admission holds a connection that arrives before consume, then admits it (1.142125ms)
+✔ admission denies a ticket replayed on a different pid (0.143291ms)
+✔ admission denies a replayed consume (0.112292ms)
+✔ admission denies an expired reservation and a closed window (0.102375ms)
+✔ admission refuses a spawner that is the Core and a non-agent uid (0.144083ms)
+✔ admission refuses a child whose parent is not the spawner (0.094125ms)
+✔ launch ticket frames are versioned and bounded (0.612667ms)
+✔ spawner accepts the fixed request shape and rejects arbitrary JS (0.401417ms)
+✔ spawner rejects traversal, absolute argv and an unknown field (0.103209ms)
+✔ spawner binds the report to the request and the spawner parentage (0.146375ms)
+✔ child environment is constructed and carries no loader injection (0.172917ms)
+✔ privilege parameters are fixed to the agent uid (0.10775ms)
+✔ launch slots refuse the fifth concurrent launch and launch timeout is bounded (0.144833ms)
+✔ install plan bootstraps the spawner before the Core (0.220458ms)
+✔ launchd templates point at the service entrypoint and mode 0666 socket (0.13725ms)
+✔ install plan refuses a colliding uid (0.055917ms)
+✔ uninstall is blocked until the export is verified and covers every root (0.193958ms)
+✔ export verification detects a changed file and a forged digest (0.692125ms)
+✔ install manifest refuses a file with no valid hash and verifies bytes (0.217583ms)
+✔ service paths are fixed and cannot be selected by the environment (0.05225ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.590625

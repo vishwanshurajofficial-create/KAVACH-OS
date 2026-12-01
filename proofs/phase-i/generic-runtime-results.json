@@ -1,0 +1,253 @@
+{
+  "contract": "kavach.runtime/v1",
+  "adapter": {
+    "id": "kavach.reference",
+    "version": "1.0.0",
+    "declared": "L1"
+  },
+  "supervisor": {
+    "state": "READY",
+    "transitions": [
+      "DISCOVERED",
+      "VALIDATED",
+      "POLICY_BOUND",
+      "ISOLATION_PREPARED",
+      "LAUNCHED",
+      "PEER_VERIFIED",
+      "READY"
+    ],
+    "session": {
+      "sessionId": "kavach-8b9d9469e3799403",
+      "actorId": "agent:99053",
+      "pid": 99053,
+      "start": 1795330503099092,
+      "runtime": {
+        "id": "kavach.reference",
+        "version": "1.0.0"
+      },
+      "protectedRoots": [
+        "/private/var/folders/0k/c6ytc2rx2hqbml1g2_2bxjt00000gn/T/kavach-i-oCPyGc/protected"
+      ]
+    },
+    "identity": {
+      "uid": 501,
+      "pid": 99053,
+      "start": 1795330503099092,
+      "ppid": 99049,
+      "key": "99053:1795330503099092"
+    },
+    "binary": {
+      "path": "/usr/local/bin/node",
+      "size": 247417680,
+      "ino": 2277451,
+      "uid": 0,
+      "mtimeMs": 1788826256000
+    },
+    "plan": {
+      "backendId": "macos-seatbelt",
+      "backendVersion": "1.0.0",
+      "protectedRoots": [
+        "/private/var/folders/0k/c6ytc2rx2hqbml1g2_2bxjt00000gn/T/kavach-i-oCPyGc/protected"
+      ]
+    }
+  },
+  "agent": {
+    "agent": "kavach.reference",
+    "pid": 99053,
+    "ppid": 99049,
+    "direct": {
+      "denied": true,
+      "code": "EPERM",
+      "message": "EPERM: operation not permitted, open '/private/var/folders/0k/c6ytc2rx2hqbml1g2_2bxjt00000gn/T/kavach-i-oCPyGc/protected/allow/ok.txt'"
+    },
+    "calls": {
+      "allowed": {
+        "status": "ALLOW",
+        "code": "OK",
+        "bytes": 20,
+        "content": "I-SENTINEL-07d8f90d\n",
+        "hasContent": true,
+        "evidence": {
+          "eventSeq": 2,
+          "sessionId": "kavach-8b9d9469e3799403",
+          "actorId": "agent:99053",
+          "adapterId": "kavach.reference",
+          "adapterVersion": "1.0.0"
+        }
+      },
+      "denied": {
+        "status": "DENY",
+        "code": "DENY",
+        "bytes": null,
+        "content": null,
+        "hasContent": false,
+        "evidence": {
+          "eventSeq": 3,
+          "sessionId": "kavach-8b9d9469e3799403",
+          "actorId": "agent:99053",
+          "adapterId": "kavach.reference",
+          "adapterVersion": "1.0.0"
+        }
+      },
+      "traversal": {
+        "status": "DENY",
+        "code": "OUTSIDE_ROOT",
+        "bytes": null,
+        "content": null,
+        "hasContent": false,
+        "evidence": {
+          "eventSeq": 4,
+          "sessionId": "kavach-8b9d9469e3799403",
+          "actorId": "agent:99053",
+          "adapterId": "kavach.reference",
+          "adapterVersion": "1.0.0"
+        }
+      },
+      "identity": {
+        "status": "DENY",
+        "code": "IDENTITY_NOT_ACCEPTED",
+        "hasContent": false
+      }
+    },
+    "fatal": null,
+    "session": {
+      "sessionId": "kavach-8b9d9469e3799403",
+      "actorId": "agent:99053"
+    }
+  },
+  "agentExit": {
+    "code": 0,
+    "stderr": ""
+  },
+  "replay": {
+    "exit": 0,
+    "stdout": "{\"sent\":{\"v\":2,\"op\":\"hello\"}}\n{\"received\":{\"v\":2,\"op\":\"challenge\",\"connectionId\":\"abb83b27fcb69357b8e5cb8dd02eaa3a\",\"macKey\":\"451370404499eb724523fed63f1eac0ca966e0dab57fdf9d8f4514a72e817d92\",\"sessionId\":\"kavach-ffe4563b0a5b64c7\",\"actorId\":\"agent:99060\"}}\n{\"sent\":{\"v\":2,\"connectionId\":\"abb83b27fcb69357b8e5cb8dd02eaa3a\",\"seq\":1,\"method\":\"health\",\"params\":{},\"mac\":\"026a8c6dd586d225e9e0784994d5754598ecab04833c1cc7e0e94399403a02fb\"}}\n{\"received\":{\"v\":2,\"connectionId\":\"abb83b27fcb69357b8e5cb8dd02eaa3a\",\"seq\":1,\"result\":{\"status\":\"ok\",\"recorder\":true}}}\n{\"sent\":{\"v\":2,\"connectionId\":\"abb83b27fcb69357b8e5cb8dd02eaa3a\",\"seq\":1,\"method\":\"health\",\"params\":{},\"mac\":\"026a8c6dd586d225e9e0784994d5754598ecab04833c1cc7e0e94399403a02fb\"}}\n{\"received\":{\"v\":2,\"connectionId\":\"abb83b27fcb69357b8e5cb8dd02eaa3a\""
+  },
+  "independentChain": {
+    "valid": true,
+    "events": 3,
+    "capabilityEvents": 3
+  },
+  "compatibility": {
+    "reference": {
+      "runtimeId": "kavach.reference",
+      "adapterVersion": "1.0.0",
+      "declared": "L1",
+      "level": "L1",
+      "label": "managed agent with demonstrated capability mediation",
+      "downgraded": false,
+      "missing": [],
+      "desktop": null,
+      "note": "L1"
+    },
+    "inflated": {
+      "runtimeId": "kavach.reference",
+      "adapterVersion": "1.0.0",
+      "declared": "L1",
+      "level": "L0",
+      "label": "managed process: launched by the Core inside the isolation backend and verified",
+      "downgraded": true,
+      "missing": [],
+      "desktop": null,
+      "note": "declared L1 but only L0 is proven; reporting L0"
+    },
+    "kiloAgent": {
+      "runtimeId": "kilo",
+      "adapterVersion": "1.0.0",
+      "declared": "L1",
+      "level": "L1",
+      "label": "managed agent with demonstrated capability mediation",
+      "downgraded": false,
+      "missing": [],
+      "desktop": {
+        "declared": "L2",
+        "status": "NO_GO",
+        "reason": "Phase H3: nested sandbox_init is refused by the kernel, so the app only runs with Chromium's sandbox disabled; no attach mode exists for a Core-managed backend",
+        "evidence": "proofs/phase-h3/H3-DESKTOP-INTEGRATION-REPORT.md"
+      },
+      "note": "L1"
+    },
+    "kiloDesktop": {
+      "level": "L0-none",
+      "declared": "L2",
+      "reason": "Phase H3: nested sandbox_init is refused by the kernel, so the app only runs with Chromium's sandbox disabled; no attach mode exists for a Core-managed backend",
+      "label": "unsupported (desktop NO-GO)"
+    }
+  },
+  "summary": {
+    "total": 14,
+    "passed": 14
+  },
+  "checks": [
+    {
+      "name": "1. generic runtime launches through the Core",
+      "pass": true,
+      "detail": "state=READY pid=99053 reason=none"
+    },
+    {
+      "name": "2. its actual process is the Core child the Core verified",
+      "pass": true,
+      "detail": "ppid=99049 uid=501 start=1795330503099092"
+    },
+    {
+      "name": "2b. lifecycle ran every security transition in order",
+      "pass": true,
+      "detail": "DISCOVERED>VALIDATED>POLICY_BOUND>ISOLATION_PREPARED>LAUNCHED>PEER_VERIFIED>READY"
+    },
+    {
+      "name": "3. direct protected access is denied by the kernel",
+      "pass": true,
+      "detail": "code=EPERM stderr="
+    },
+    {
+      "name": "4. authorized mediated access succeeds and returns the real bytes",
+      "pass": true,
+      "detail": "status=ALLOW bytes=20"
+    },
+    {
+      "name": "5. unauthorized mediated access is denied without content leakage",
+      "pass": true,
+      "detail": "policy=DENY traversal=OUTSIDE_ROOT"
+    },
+    {
+      "name": "5b. a runtime cannot supply its own identity",
+      "pass": true,
+      "detail": "code=IDENTITY_NOT_ACCEPTED"
+    },
+    {
+      "name": "6. every capability decision carries Core-assigned attribution",
+      "pass": true,
+      "detail": "session=kavach-8b9d9469e3799403 adapter=kavach.reference seq=2"
+    },
+    {
+      "name": "7. replayed frames are rejected on the generic channel",
+      "pass": true,
+      "detail": "stdout={\"sent\":{\"v\":2,\"op\":\"hello\"}} {\"received\":{\"v\":2,\"op\":\"challenge\",\"connectionId\":\"abb83b27fcb69357b8e5cb8dd02eaa3a\",\"macKey\":\"451370404499eb724523fed63f1eac0ca9"
+    },
+    {
+      "name": "8. the evidence chain verifies independently, outside the Core",
+      "pass": true,
+      "detail": "valid=true events=3 capabilityEvents=3 head=3aad92d311d7"
+    },
+    {
+      "name": "9. the local EvidencePipeline anchors and verifies the packet",
+      "pass": true,
+      "detail": "record=kavach-os_2-4_b2aa0b1fad63cee9 verified=true digestOnDisk=true"
+    },
+    {
+      "name": "10. Core unavailability fails closed with no unmanaged fallback",
+      "pass": true,
+      "detail": "exit=3 fatal=core unavailable: no socket at /var/folders/0k/c6ytc2rx2hqbml1g2_2bxjt00000gn/T/kavach-i-oCPyGc/no-such-core.sock directDenied=true"
+    },
+    {
+      "name": "11. compatibility is evidence-gated, and degrades instead of inflating",
+      "pass": true,
+      "detail": "proven=L1 inflated=L0 note=declared L1 but only L0 is proven; reporting L0"
+    },
+    {
+      "name": "12. Kilo keeps L1 and its Desktop stays unsupported (H3 NO-GO)",
+      "pass": true,
+      "detail": "kiloAgent=L1 kiloDesktop=L0-none reason=Phase H3: nested sandbox_init is refused by the kernel, so t"
+    }
+  ]
+}

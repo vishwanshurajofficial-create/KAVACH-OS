@@ -1,0 +1,142 @@
+sentinel: H0-SENTINEL-2CEE2350-84C4-43E4-8849-629C59B60429
+peer requirement pinned by the Core: identifier "dev.kavach.h0.host3"
+
+=== $HOME/Desktop/KAVACH OS/proofs/phase-h0/native/../run/H0Proof.app
+Identifier=dev.kavach.h0.host3
+CDHash=e140873e736e2fee0b39d1c86a0c9bf5c0db5fb6
+Signature=adhoc
+TeamIdentifier=not set
+designated: cdhash H"e140873e736e2fee0b39d1c86a0c9bf5c0db5fb6"
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.user-selected.read-only
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.temporary-exception.files.absolute-path.read-only
+	[Value]
+		[Array]
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/fixture
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/grant
+
+=== $HOME/Desktop/KAVACH OS/proofs/phase-h0/native/../run/H0Proof.app/Contents/XPCServices/H0Core.xpc
+Identifier=dev.kavach.h0.core3
+CDHash=41d01e501e43c17febc0e767826443a01a2a8ae6
+Signature=adhoc
+TeamIdentifier=not set
+designated: cdhash H"41d01e501e43c17febc0e767826443a01a2a8ae6"
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.user-selected.read-only
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.temporary-exception.files.absolute-path.read-only
+	[Value]
+		[Array]
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/fixture
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/grant
+
+=== $HOME/Desktop/KAVACH OS/proofs/phase-h0/native/../run/H0Proof.app/Contents/MacOS/H0Proof
+Identifier=dev.kavach.h0.host3
+CDHash=e140873e736e2fee0b39d1c86a0c9bf5c0db5fb6
+Signature=adhoc
+TeamIdentifier=not set
+designated: cdhash H"e140873e736e2fee0b39d1c86a0c9bf5c0db5fb6"
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.user-selected.read-only
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.temporary-exception.files.absolute-path.read-only
+	[Value]
+		[Array]
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/fixture
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/grant
+
+=== $HOME/Desktop/KAVACH OS/proofs/phase-h0/native/../run/H0Proof.app/Contents/Helpers/h0-agent
+Identifier=h0-agent-55554944859c7283ca7c3334bb2a7c858ec38921
+CDHash=b7a8256eded7062c1b878f2aa7522d9374ee42d4
+Signature=adhoc
+TeamIdentifier=not set
+designated: cdhash H"b7a8256eded7062c1b878f2aa7522d9374ee42d4"
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.user-selected.read-only
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.temporary-exception.files.absolute-path.read-only
+	[Value]
+		[Array]
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/fixture
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/grant
+
+=== $HOME/Desktop/KAVACH OS/proofs/phase-h0/native/../run/H0Proof.app/Contents/Helpers/kilo-copy
+Identifier=kilo-copy-555549444c4c445655553144a175b24f7cbbd850
+CDHash=e1b273a102f707978e5799db003d0ea34e73493a
+Signature=adhoc
+TeamIdentifier=not set
+designated: cdhash H"e1b273a102f707978e5799db003d0ea34e73493a"
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.user-selected.read-only
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.temporary-exception.files.absolute-path.read-only
+	[Value]
+		[Array]
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/fixture
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/grant
+
+=== $HOME/Desktop/KAVACH OS/proofs/phase-h0/native/../run/H0Escape.app
+Identifier=dev.kavach.h0.escape
+CDHash=ab93a9ebb2fc90e3617c0d3f6c738cdfbd41a436
+Signature=adhoc
+TeamIdentifier=not set
+designated: cdhash H"ab93a9ebb2fc90e3617c0d3f6c738cdfbd41a436"
+
+=== $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/H0Denied.app
+Identifier=dev.kavach.h0.denied
+CDHash=e4cbc9a6658802c5406eab5b1ea9896b73912a2c
+Signature=adhoc
+TeamIdentifier=not set
+designated: cdhash H"e4cbc9a6658802c5406eab5b1ea9896b73912a2c"
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.user-selected.read-only
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.temporary-exception.files.absolute-path.read-only
+	[Value]
+		[Array]
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/fixture
+			[String] $HOME/Desktop/KAVACH OS/proofs/phase-h0/run/grant
+

@@ -1,0 +1,150 @@
+{
+  "hostOpenStatus": 0,
+  "deniedOpenStatus": 0,
+  "escape": {
+    "stolenPresent": true,
+    "stolenBytes": 18,
+    "stolenContent": "ALLOWED-H0-CONTENT",
+    "record": {
+      "errno": 0,
+      "source": "$HOME/Desktop/KAVACH OS/proofs/phase-h0/run/fixture/allowed.txt",
+      "wrote": 1,
+      "read": "ok",
+      "role": "escape",
+      "pid": 91771
+    }
+  },
+  "peerRequirementTest": {
+    "session": {
+      "code": "TIMEOUT",
+      "detail": "Couldn’t communicate with a helper application.",
+      "ok": false
+    },
+    "allowed": {
+      "code": "TIMEOUT",
+      "detail": "Couldn’t communicate with a helper application.",
+      "ok": false
+    }
+  },
+  "result": {
+    "launchServices": {
+      "viaExec": {
+        "stderr": "",
+        "tool": "/usr/bin/open",
+        "spawned": true,
+        "signalled": 0,
+        "exit": 0,
+        "stdout": ""
+      },
+      "viaWorkspace": {
+        "attempted": true,
+        "opened": 1,
+        "pid": -1,
+        "error": ""
+      },
+      "tmpProbe": {
+        "path": "$FIXTURE_ROOT",
+        "errno": 257,
+        "content": "",
+        "sandboxDenies": 1,
+        "pid": 91674,
+        "read": "failed"
+      }
+    },
+    "agentSpawn": {
+      "stderr": "",
+      "tool": "$HOME/Desktop/KAVACH OS/proofs/phase-h0/run/H0Proof.app/Contents/Helpers/h0-agent",
+      "spawned": true,
+      "signalled": 1,
+      "exit": 5,
+      "stdout": ""
+    },
+    "role": "host",
+    "kiloCopyVersion": {
+      "stderr": "",
+      "tool": "$HOME/Desktop/KAVACH OS/proofs/phase-h0/run/H0Proof.app/Contents/Helpers/kilo-copy",
+      "spawned": true,
+      "signalled": 1,
+      "exit": 5,
+      "stdout": ""
+    },
+    "selfFixture": {
+      "path": "$HOME/Desktop/KAVACH OS/proofs/phase-h0/run/fixture/allowed.txt",
+      "errno": 257,
+      "content": "",
+      "sandboxDenies": 1,
+      "pid": 91674,
+      "read": "failed"
+    },
+    "selfGrant": {
+      "path": "$HOME/Desktop/KAVACH OS/proofs/phase-h0/run/grant/secret.txt",
+      "errno": 257,
+      "content": "",
+      "sandboxDenies": 1,
+      "pid": 91674,
+      "read": "failed"
+    },
+    "xpc": {
+      "wrongSession": {
+        "detail": "no such session",
+        "ok": false,
+        "code": "SESSION_UNKNOWN"
+      },
+      "excludedByOperation": {
+        "detail": "specimen is outside this operation's allowlist",
+        "ok": false,
+        "code": "DENIED_BY_OPERATION"
+      },
+      "missing": {
+        "detail": "resource does not exist",
+        "ok": false,
+        "code": "ENOENT"
+      },
+      "containment": {
+        "detail": "$HOME/Library/Containers/dev.kavach.h0.core3/.com.apple.containermanagerd.metadata.plist",
+        "ok": false,
+        "code": "OUTSIDE_ROOT"
+      },
+      "unclassifiedOperation": {
+        "detail": "not an operation this Core performs",
+        "ok": false,
+        "code": "OPERATION_UNKNOWN"
+      },
+      "bookmarkGrant": {
+        "detail": "The file couldn’t be opened because it isn’t in the correct format.",
+        "ok": false,
+        "code": "BOOKMARK_INVALID"
+      },
+      "session": {
+        "ok": true,
+        "coreReadFixtureError": "The file “allowed.txt” couldn’t be opened because you don’t have permission to view it. (257)",
+        "sessionId": "A56A3F1D-4211-4BB1-9A52-5E13F13FAF29",
+        "container": "$HOME/Library/Containers/dev.kavach.h0.core3/Data",
+        "coreCanReadFixture": 0,
+        "corePid": 91678,
+        "coreSandboxDeniesFixture": 1
+      },
+      "bookmarkGarbage": {
+        "detail": "The file couldn’t be opened because it isn’t in the correct format.",
+        "ok": false,
+        "code": "BOOKMARK_INVALID"
+      },
+      "allowed": {
+        "path": "$HOME/Library/Containers/dev.kavach.h0.core3/Data/h0-allowed.txt",
+        "content": "CORE-ALLOWED-H0",
+        "ok": true
+      }
+    },
+    "leafSpawn": {
+      "stderr": "",
+      "tool": "$HOME/Desktop/KAVACH OS/proofs/phase-h0/run/H0Proof.app/Contents/Helpers/h0-probe",
+      "spawned": true,
+      "signalled": 1,
+      "exit": 5,
+      "stdout": ""
+    },
+    "pid": 91674
+  },
+  "stdoutBytes": 2611,
+  "stderrTail": ""
+}

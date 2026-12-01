@@ -1,0 +1,91 @@
+{
+  "generatedBy": "proofs/phase-sr2f/baseline.mjs",
+  "capturedAt": "2026-11-27T15:27:32.193Z",
+  "platform": {
+    "productName": "macOS",
+    "productVersion": "27.0.1",
+    "buildVersion": "26A434",
+    "kernel": "Darwin $HOST 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:02:59 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T8142 arm64",
+    "arch": "arm64",
+    "node": "v24.21.0",
+    "uid": 501,
+    "user": "$USER",
+    "groups": [
+      "staff",
+      "everyone",
+      "localaccounts",
+      "_appserverusr",
+      "admin",
+      "_appserveradm",
+      "com.apple.sharepoint.group.2",
+      "_appstore",
+      "_lpadmin",
+      "_lpoperator",
+      "_developer",
+      "_analyticsusers",
+      "com.apple.access_ftp",
+      "com.apple.access_screensharing",
+      "com.apple.access_ssh",
+      "com.apple.access_remote_ae",
+      "com.apple.sharepoint.group.1"
+    ],
+    "nonInteractiveRoot": false,
+    "sudoError": "sudo: a password is required",
+    "codeSigningIdentities": 0
+  },
+  "runtimes": {
+    "claude": {
+      "path": "$HOME/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+      "present": true,
+      "entitlements": {
+        "status": 0,
+        "keys": [
+          "com.apple.security.automation.apple-events",
+          "com.apple.security.cs.allow-jit",
+          "com.apple.security.cs.allow-unsigned-executable-memory",
+          "com.apple.security.cs.disable-library-validation",
+          "com.apple.security.device.audio-input"
+        ],
+        "appSandbox": false
+      },
+      "version": "2.1.330 (Claude Code)"
+    },
+    "kilo": {
+      "path": "/Applications/Kilo.app",
+      "present": true,
+      "entitlements": {
+        "status": 0,
+        "keys": [
+          "com.apple.security.cs.allow-jit",
+          "com.apple.security.device.audio-input",
+          "com.apple.security.device.bluetooth",
+          "com.apple.security.device.camera",
+          "com.apple.security.device.print",
+          "com.apple.security.device.usb",
+          "com.apple.security.personal-information.location",
+          "com.apple.security.personal-information.photos-library"
+        ],
+        "appSandbox": false
+      },
+      "version": "1.0.0"
+    }
+  },
+  "containment": {
+    "sandboxExec": true,
+    "seatbeltDeprecated": true,
+    "hypervisorSupport": "1",
+    "runningUnderVmm": "0",
+    "virtualizationFramework": true,
+    "vmTools": {
+      "qemu-system-aarch64": false,
+      "VBoxManage": false,
+      "vmrun": false,
+      "prlctl": false,
+      "docker": false,
+      "podman": false
+    },
+    "guestImages": [
+      "unreadable: EPERM"
+    ]
+  }
+}

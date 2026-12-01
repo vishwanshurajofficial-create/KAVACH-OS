@@ -1,0 +1,2143 @@
+{
+  "name": "KAVACH OS",
+  "version": "1.0.0-rc1",
+  "generatedBy": "scripts/release-manifest.mjs",
+  "note": "Excludes node_modules/, proofs/**/run/, compiled native helpers and other generated output. Regenerate with `node scripts/release-manifest.mjs`; verify with `--check`.",
+  "totals": {
+    "files": 259,
+    "bytes": 2414868,
+    "unclassified": 0
+  },
+  "byCategory": {
+    "metadata": {
+      "files": 4,
+      "bytes": 46069
+    },
+    "integration": {
+      "files": 1,
+      "bytes": 308
+    },
+    "doc": {
+      "files": 11,
+      "bytes": 68823
+    },
+    "phase-report": {
+      "files": 15,
+      "bytes": 289854
+    },
+    "proof-report": {
+      "files": 35,
+      "bytes": 144836
+    },
+    "proof-evidence": {
+      "files": 19,
+      "bytes": 64756
+    },
+    "proof-harness": {
+      "files": 34,
+      "bytes": 300828
+    },
+    "script": {
+      "files": 16,
+      "bytes": 144512
+    },
+    "source": {
+      "files": 42,
+      "bytes": 418430
+    },
+    "native-source": {
+      "files": 2,
+      "bytes": 6478
+    },
+    "runtime-contract": {
+      "files": 20,
+      "bytes": 230715
+    },
+    "test": {
+      "files": 50,
+      "bytes": 659462
+    },
+    "test-fixture": {
+      "files": 8,
+      "bytes": 33706
+    },
+    "ui": {
+      "files": 2,
+      "bytes": 6091
+    }
+  },
+  "files": [
+    {
+      "path": ".gitignore",
+      "category": "metadata",
+      "reason": "exclusion rules for generated output",
+      "bytes": 1093,
+      "mode": "644",
+      "sha256": "0cece055f279bb1daa3e28002fb34bd648ee4bb26f8c0cb825883e93dfccf941"
+    },
+    {
+      "path": ".kilo/plugin/kavach-plugin.js",
+      "category": "integration",
+      "reason": "project-local Kilo plugin entry that loads the real plugin factory",
+      "bytes": 308,
+      "mode": "644",
+      "sha256": "be715bf287c97db8d38642e8dfa46298d3b59f9024742c3295b254b9c190165a"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "category": "doc",
+      "reason": "publication metadata: license, security policy, contributing guide, changelog",
+      "bytes": 2100,
+      "mode": "644",
+      "sha256": "53c33623d285902049e241899040dd19dda820b789f3873a456a2b1d6f6f810b"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "category": "doc",
+      "reason": "publication metadata: license, security policy, contributing guide, changelog",
+      "bytes": 1379,
+      "mode": "644",
+      "sha256": "b14c329a4e8070a5916c131cd83c1706cadf8a026196b1e1eca0d922935b6286"
+    },
+    {
+      "path": "KAVACH-RC1-REPORT.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 17288,
+      "mode": "644",
+      "sha256": "520dea6542c5011fb1e825238c6c2464c5b684b2a89fa3c92140cf54dd3c72bf"
+    },
+    {
+      "path": "KAVACH-SUBMISSION-READINESS-REPORT.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 21971,
+      "mode": "644",
+      "sha256": "a682d4578f4dbb13b0bdea453d3ae4865d4c70f8a62a48a8c3bb924a9f2d766c"
+    },
+    {
+      "path": "LICENSE",
+      "category": "doc",
+      "reason": "publication metadata: license, security policy, contributing guide, changelog",
+      "bytes": 11358,
+      "mode": "644",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "PHASE-H0-ARCHITECTURE-DECISION.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 12252,
+      "mode": "644",
+      "sha256": "0b97be9634541a27c5e4423d0edb26105256d191588f94454693df10e3879635"
+    },
+    {
+      "path": "PHASE-H1-ARCHITECTURE-DECISION.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 11860,
+      "mode": "644",
+      "sha256": "3b792ac946d7beeb1b75a91003e2d43bd087fdd5275cb02614d476f2ce8beb76"
+    },
+    {
+      "path": "PHASE-H2-VAULT-ARCHITECTURE-DECISION.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 34103,
+      "mode": "644",
+      "sha256": "6bef032721283c9232f5d65782166aa7df40a30b2b7b2424705d75db8e52fcf3"
+    },
+    {
+      "path": "PHASE-I-A1-TEST-ISOLATION.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 14440,
+      "mode": "644",
+      "sha256": "6d297082f18c883e5cbee0cb18abff1f3a9bcd1ec3192531adf2aea81810c2f2"
+    },
+    {
+      "path": "PHASE-I-B-KILO-ADAPTER-INTEGRATION.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 16087,
+      "mode": "644",
+      "sha256": "a295277fe88072c95314402842b6a351162de3167ffdb62f6f7f0668e3200cdb"
+    },
+    {
+      "path": "PHASE-I-C-CLAUDE-CODE-ADAPTER.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 11278,
+      "mode": "644",
+      "sha256": "a73ef11abebcca8c2f70686fec6a9d91079c4578cfcc760cbedb516c0ad265b7"
+    },
+    {
+      "path": "PHASE-I-C1-PRODUCTION-PATH-CLOSURE.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 17871,
+      "mode": "644",
+      "sha256": "c0a9b10eec04a40cadcabefd2eacacd9dfb1a6792786ea29168857e5e46277aa"
+    },
+    {
+      "path": "PHASE-I-UNIVERSAL-RUNTIME-ARCHITECTURE.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 16585,
+      "mode": "644",
+      "sha256": "3e6d181bc7d8c24fc62622a0db4a82816c5045ccf47962987c146021912ccc8a"
+    },
+    {
+      "path": "PHASE-SR2-CONTAINMENT-ADR.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 6541,
+      "mode": "644",
+      "sha256": "e6e56eaf7daa8bdf4d4b3628772dee4b46c51d86427649ed8b76cb3d146d592e"
+    },
+    {
+      "path": "PHASE-SR2-SECURITY-REMEDIATION.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 26873,
+      "mode": "644",
+      "sha256": "c90ae5374d5f1e9e7a229831e0c8cc246ea52c73df68861e614e5e8dfafbb73d"
+    },
+    {
+      "path": "PHASE-SR2E-RUNTIME-CONTAINMENT.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 5953,
+      "mode": "644",
+      "sha256": "fe7c28f6b71f36fc92923808dd142dc29e0da908aaf85a3790e280b824bc10f5"
+    },
+    {
+      "path": "PHASE-SR2F-SECURITY-ARCHITECTURE-PIVOT.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 43063,
+      "mode": "644",
+      "sha256": "5ef2edb3ba66f9b936267d9b1f32ed404dcfbac6273be61841d9e9c188d41b95"
+    },
+    {
+      "path": "PHASE-SR2G-SEPARATE-PRINCIPAL-CORE.md",
+      "category": "phase-report",
+      "reason": "phase decision record and engineering report",
+      "bytes": 33689,
+      "mode": "644",
+      "sha256": "efa65d6319806890b789d525719cd0162dd6011802869ada0e62697570bad14c"
+    },
+    {
+      "path": "README.md",
+      "category": "doc",
+      "reason": "entry point: claims, limits, reproduce instructions",
+      "bytes": 8311,
+      "mode": "644",
+      "sha256": "01dd159dd8ef314db7b00f36e3916ead8f244b46e21d1ee63aa817a393a97970"
+    },
+    {
+      "path": "SECURITY.md",
+      "category": "doc",
+      "reason": "publication metadata: license, security policy, contributing guide, changelog",
+      "bytes": 1194,
+      "mode": "644",
+      "sha256": "d9708d77324d0fabb0d27af6d5e5b217bcce0b17a9b54c02e3fcaeca02bbd1f4"
+    },
+    {
+      "path": "docs/P1A-02-SERVICE-IDENTITY.md",
+      "category": "doc",
+      "reason": "reviewed design, identity, security-review or phase report",
+      "bytes": 3583,
+      "mode": "644",
+      "sha256": "5354270023a0d85a87ba8abddf57b54fc085611c5f2ebaeb0d6dfafeb538dda9"
+    },
+    {
+      "path": "docs/P1A-05-SPAWNER-SECURITY-REVIEW.md",
+      "category": "doc",
+      "reason": "reviewed design, identity, security-review or phase report",
+      "bytes": 11304,
+      "mode": "644",
+      "sha256": "28f9cfd36625db807efa565df3738d1937be6e40d756c1ff232e7690355f028f"
+    },
+    {
+      "path": "docs/P1A-REPORT.md",
+      "category": "doc",
+      "reason": "reviewed design, identity, security-review or phase report",
+      "bytes": 9023,
+      "mode": "644",
+      "sha256": "87e601fd02041da67ecc3da8332ff8b03fe5e63c2632a48e15037fcf561a0214"
+    },
+    {
+      "path": "docs/P1A2-REMEDIATION.md",
+      "category": "doc",
+      "reason": "reviewed design, identity, security-review or phase report",
+      "bytes": 4696,
+      "mode": "644",
+      "sha256": "fc93c4c0856a75afb7d21645ee3cf53d8eda245decd34bf853ac6f51a8477fe2"
+    },
+    {
+      "path": "docs/P1A4-REPORT.md",
+      "category": "doc",
+      "reason": "reviewed design, identity, security-review or phase report",
+      "bytes": 8808,
+      "mode": "644",
+      "sha256": "6a74df54ac6b0323e8910fdd015790fd4b1e3b37308d11e75f3d9bfb27cd2886"
+    },
+    {
+      "path": "docs/P1A51-REMEDIATION.md",
+      "category": "doc",
+      "reason": "reviewed design, identity, security-review or phase report",
+      "bytes": 7067,
+      "mode": "644",
+      "sha256": "51d1ca6f2b30df4a8c205df9d6b09699940fe886f9868294b1fd43cfdbc516ff"
+    },
+    {
+      "path": "package-lock.json",
+      "category": "metadata",
+      "reason": "package metadata / resolved dependency lock",
+      "bytes": 35572,
+      "mode": "644",
+      "sha256": "39090d78ffe31c86d50b24b458102a86d284f87c06cb74c148167bdba8528c4a"
+    },
+    {
+      "path": "package.json",
+      "category": "metadata",
+      "reason": "package metadata / resolved dependency lock",
+      "bytes": 3480,
+      "mode": "644",
+      "sha256": "26a552a42cc5393a4c7130c03f07e8ec777d166a155c84a7a6ed4c2273955aa8"
+    },
+    {
+      "path": "proofs/PUBLIC-EVIDENCE-SUMMARY.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3048,
+      "mode": "644",
+      "sha256": "e92c1b478f2680c627dd26a2d7a8a94dc8262ea2dac0ac1bb7012a9750a3b401"
+    },
+    {
+      "path": "proofs/SANITIZATION-REPORT.json",
+      "category": "proof-evidence",
+      "reason": "record of the evidence sanitisation: substitutions, identity leaves preserved",
+      "bytes": 5922,
+      "mode": "644",
+      "sha256": "8c465159e1df2e5b261e5a51b4402ffbaf70a93ce880dd63b8a496f1fc85e93b"
+    },
+    {
+      "path": "proofs/phase-h0/00-README.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 2766,
+      "mode": "644",
+      "sha256": "aaae1bbe8474e5194964f995a2fa71a3f352fd0abc8a471b7dd66fd8c50ce9e7"
+    },
+    {
+      "path": "proofs/phase-h0/01-baseline/evidence.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 1972,
+      "mode": "644",
+      "sha256": "229d95220363b0da2c5196d7519b1cebc99ee86fa910e935f90e2fb22bd76d08"
+    },
+    {
+      "path": "proofs/phase-h0/02-app-sandbox/evidence.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3573,
+      "mode": "644",
+      "sha256": "f7d869785a8f92f18893e05319089eb02341acf15520f1658b80502500a91bd2"
+    },
+    {
+      "path": "proofs/phase-h0/02-app-sandbox/host-stdout.log",
+      "category": "proof-evidence",
+      "reason": "captured harness output, published as measured",
+      "bytes": 2627,
+      "mode": "644",
+      "sha256": "4987ab0a40aac0fa3d9f9b2542935ec512f56076388c404dda8712f882998959"
+    },
+    {
+      "path": "proofs/phase-h0/02-app-sandbox/run.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 4126,
+      "mode": "644",
+      "sha256": "b167b6d26ae0280cc75c4a2458a410ace1976980ca01d5a2ce59ebc8d3421365"
+    },
+    {
+      "path": "proofs/phase-h0/03-xpc-core/denied-client.log",
+      "category": "proof-evidence",
+      "reason": "captured harness output, published as measured",
+      "bytes": 2230,
+      "mode": "644",
+      "sha256": "94e6c3f7c411d692355b4185c94d99f7beefa247c301a3d5cfcc0aab4e90236e"
+    },
+    {
+      "path": "proofs/phase-h0/03-xpc-core/evidence.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 4235,
+      "mode": "644",
+      "sha256": "0e62de0ba82944ffab6b6221da6c893a58c36b516429e6bd368af9b7dc918943"
+    },
+    {
+      "path": "proofs/phase-h0/04-bookmarks/evidence.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 2323,
+      "mode": "644",
+      "sha256": "463980794a1f7e274b45fbbf9ec0a21d49cb69d1dfa053695b5afc22dfab0f2a"
+    },
+    {
+      "path": "proofs/phase-h0/05-launchservices/escape-record.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 160,
+      "mode": "644",
+      "sha256": "7e920fb1a51951458f2ac3c0261183ebc7bf05d084968530076a35022b9ed006"
+    },
+    {
+      "path": "proofs/phase-h0/05-launchservices/evidence.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 2698,
+      "mode": "644",
+      "sha256": "ca6dc8fd49e6ceafd6b5546d7fd7b8e70598776ee92fa6ad702530b317da37a2"
+    },
+    {
+      "path": "proofs/phase-h0/06-desktop/evidence.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 4542,
+      "mode": "644",
+      "sha256": "ff05dca8b1edb9ca7c570534f412c7ceb808164c2146027ea5bc3438970dbecc"
+    },
+    {
+      "path": "proofs/phase-h0/06-desktop/serve-spawn.txt",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3259,
+      "mode": "644",
+      "sha256": "3d062afa414e94b8706955c18d9623f51ed8eaa237644b598ac535b421635050"
+    },
+    {
+      "path": "proofs/phase-h0/07-signing/codesign.txt",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 4649,
+      "mode": "644",
+      "sha256": "e734797940c66f4d38ac0a6386ebcecbadee93d9d9e0bf4d3542f66428fcdd4a"
+    },
+    {
+      "path": "proofs/phase-h0/07-signing/evidence.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3074,
+      "mode": "644",
+      "sha256": "5a581c8c79f9d70bbbf80c7a882b2808967d96b6447f10f1ed3e839a6da7ba94"
+    },
+    {
+      "path": "proofs/phase-h0/08-endpoint-security/assessment.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3125,
+      "mode": "644",
+      "sha256": "2aaf2f3348f7142c01044fd057ec046af6922f9ed18ea989bdabc4b4dafa3f47"
+    },
+    {
+      "path": "proofs/phase-h0/09-acceptance/checks.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 2326,
+      "mode": "644",
+      "sha256": "bdd5abf4b5982f53c945839f82f01ff44b0a41be7c075af9606a2de2d6056118"
+    },
+    {
+      "path": "proofs/phase-h0/09-acceptance/derive-checks.js",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 3241,
+      "mode": "644",
+      "sha256": "bf16a29ea07c54e89ce00a0b857eac8442dbb681328c60280445764ca0faaec7"
+    },
+    {
+      "path": "proofs/phase-h0/09-acceptance/evidence.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 2704,
+      "mode": "644",
+      "sha256": "747252ce3aa08e159525a5967eb8ca5981002ef9a17b3bf3e38a5886ad93b705"
+    },
+    {
+      "path": "proofs/phase-h0/native/build.sh",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 8420,
+      "mode": "755",
+      "sha256": "ca114c3a0894f08567ffe71eedb80de6b10736efb4048adafc30371d2fc3c823"
+    },
+    {
+      "path": "proofs/phase-h0/native/h0-core.m",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 8352,
+      "mode": "644",
+      "sha256": "f9e756a24e11a2d8f5181001792c03583011024c1aae7f0f244d097971269c09"
+    },
+    {
+      "path": "proofs/phase-h0/native/h0-tool.m",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 14253,
+      "mode": "644",
+      "sha256": "5fc542707d425a2fbf168479c129372ad05fcb9c9afb8e9ed6bce44446739550"
+    },
+    {
+      "path": "proofs/phase-h0/native/h0.h",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 2148,
+      "mode": "644",
+      "sha256": "3e5d0bd2eca8a669fceabbb5ae8072b485d0ec4d9fedc6019c8b685ffadcc74b"
+    },
+    {
+      "path": "proofs/phase-h0/run.sh",
+      "category": "proof-harness",
+      "reason": "proof shell harness",
+      "bytes": 4322,
+      "mode": "755",
+      "sha256": "a09423a58154e088db8f0374dd1e1a21f7123edc62ee58a64e919f55a3dfde66"
+    },
+    {
+      "path": "proofs/phase-h1/00-README.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 2840,
+      "mode": "644",
+      "sha256": "658c7c1f6239a27ca4bd644bcf7310fa1b7824dbd78a8a80cfeb74ab3641a161"
+    },
+    {
+      "path": "proofs/phase-h1/01-threat-model/threat-model.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3466,
+      "mode": "644",
+      "sha256": "9da8c7ecabf5dd7d1b5d2f41c576f1c41c8f5d14f99c9c0480cc6a326f10036a"
+    },
+    {
+      "path": "proofs/phase-h1/02-launchd/feasibility.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 5012,
+      "mode": "644",
+      "sha256": "4a00d41b8ca111ff11b3e628978a7ab39b22af3273cf87dc6411b3c93889e68e"
+    },
+    {
+      "path": "proofs/phase-h1/03-protected-storage/design.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 4880,
+      "mode": "644",
+      "sha256": "f6aac38f96e81df500049bb5160a6e159f1557bb23b7f9cf90292198e3e05748"
+    },
+    {
+      "path": "proofs/phase-h1/03-protected-storage/run-privileged.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 500,
+      "mode": "644",
+      "sha256": "68ab20bd69a3baddf2098a3929882c21e4fc36294ddc77805547dde664671151"
+    },
+    {
+      "path": "proofs/phase-h1/04-ipc-evidence/compatibility.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 4935,
+      "mode": "644",
+      "sha256": "cd2be9460bb7a9fd3b03ea5667fd9916e22f1733a133e0156eb650aa400c6a4d"
+    },
+    {
+      "path": "proofs/phase-h1/05-compatibility/product-compatibility.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3736,
+      "mode": "644",
+      "sha256": "5fc1849f30ff05406dd376f36e50757bfe8966c88f7d3b22859a9c6f07100eff"
+    },
+    {
+      "path": "proofs/phase-h1/06-alternatives/comparison.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3544,
+      "mode": "644",
+      "sha256": "21fdffd896b987f36d6a1c183bac96a8a72bd1cfb48bd4f4a05d31f244c3a342"
+    },
+    {
+      "path": "proofs/phase-h1/07-acceptance/acceptance.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 4388,
+      "mode": "644",
+      "sha256": "4753ce8f972550f2f4261ce0fe8fd2ef8f901f8b2c930208f4d55c7717a99100"
+    },
+    {
+      "path": "proofs/phase-h1/harness/agent-probe.mjs",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 3554,
+      "mode": "644",
+      "sha256": "90267f67549ce01ef10150d580d460d32d1fe324a460a770f22a4facea1d9956"
+    },
+    {
+      "path": "proofs/phase-h1/harness/escape.m",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 1056,
+      "mode": "644",
+      "sha256": "0089a7371d4ffcb6089aacb988ff065cd70436ff88a118590f044c4f8610f790"
+    },
+    {
+      "path": "proofs/phase-h1/harness/managed-client.mjs",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 3995,
+      "mode": "644",
+      "sha256": "1185a041801edce2dce3e445e9a6a637ce61165c038d9b56ed5a347b37624f20"
+    },
+    {
+      "path": "proofs/phase-h1/harness/proof-core.mjs",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 10104,
+      "mode": "644",
+      "sha256": "287f7e9e293f05c9512d38a96949152976ad5ccec0e48ac5d65f90d1d2012bac"
+    },
+    {
+      "path": "proofs/phase-h1/harness/run-proof.sh",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 11024,
+      "mode": "755",
+      "sha256": "26245ac777bd28deae906865c172b863d6d3e62285d01b02e8de7ce2cda52c7e"
+    },
+    {
+      "path": "proofs/phase-h1/harness/verify-chain.mjs",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 1086,
+      "mode": "644",
+      "sha256": "480eba0736ae2557e963edadd4df35bd6d6f2c4ee2fa738b014ff598da25b005"
+    },
+    {
+      "path": "proofs/phase-h2/00-README.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3993,
+      "mode": "644",
+      "sha256": "b7890cc77060a43376f5e17df6eadc712b7896e7eba7fbc1823f9b03561a28ad"
+    },
+    {
+      "path": "proofs/phase-h2/01-key-custody/key-custody.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 6911,
+      "mode": "644",
+      "sha256": "fdb67947d9bfb45cf9e525b94149e86499ab54c3552a47ffc56e28b7656b4267"
+    },
+    {
+      "path": "proofs/phase-h2/01-key-custody/measurements.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 2399,
+      "mode": "644",
+      "sha256": "c2dc92c59deb67cf9f2d100910b2db6dcee94b0da798bc4d68bb3ae675b02510"
+    },
+    {
+      "path": "proofs/phase-h2/02-adversarial/README.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 5689,
+      "mode": "644",
+      "sha256": "973956e01297ee6b49b18d403373e45f6e64707df0bdaffbddb3418689e0c3fb"
+    },
+    {
+      "path": "proofs/phase-h2/03-import-and-api.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 5011,
+      "mode": "644",
+      "sha256": "679338f5df23df85b4e30530ceea6be4ece1daf25a455bcd877079f0d4d13d62"
+    },
+    {
+      "path": "proofs/phase-h2/03-kilo-compatibility.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 1168,
+      "mode": "644",
+      "sha256": "2049d71d28662fe685befe90c1cb25e8d283cde0823049914ff4a4aec476997a"
+    },
+    {
+      "path": "proofs/phase-h2/harness/agent-probe.mjs",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 7487,
+      "mode": "644",
+      "sha256": "577c5a65b36edc6230432f4f2dfe3d19966ea3422af594dc29ef4f7d75cc6846"
+    },
+    {
+      "path": "proofs/phase-h2/harness/compat-probe.sh",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 5684,
+      "mode": "755",
+      "sha256": "84c77f3e20b7917986432d5d9b75c6817510eb310a86e7e9901fb0f662e1fa44"
+    },
+    {
+      "path": "proofs/phase-h2/harness/escape-attack.mjs",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 3219,
+      "mode": "644",
+      "sha256": "699638b1f8ccc081b31b0ec31ccea5edcca4e4eb85fbb8fd291a03c0ce13eed7"
+    },
+    {
+      "path": "proofs/phase-h2/harness/key-custody-probe.sh",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 6600,
+      "mode": "755",
+      "sha256": "5f90560d66bc6ba16149925eb8957b5a07958db935cae2926feb4ae0e376152f"
+    },
+    {
+      "path": "proofs/phase-h2/harness/run-proof.sh",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 12868,
+      "mode": "755",
+      "sha256": "443caf4c6a91b414604693e3871accfa0c2dd581524814aaa068d875532bfa26"
+    },
+    {
+      "path": "proofs/phase-h2/harness/vault-core.mjs",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 30767,
+      "mode": "644",
+      "sha256": "b523fa9d480862955ed1fc75c0725dddd072a0ef52a9eb1011561910443cee5e"
+    },
+    {
+      "path": "proofs/phase-h2/native/sep-probe.m",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 2439,
+      "mode": "644",
+      "sha256": "be90be4b38d7f0a15edc555b9b6947d9fa59526066335a3a4d546368ae4ac3b7"
+    },
+    {
+      "path": "proofs/phase-h3/H3-DESKTOP-INTEGRATION-REPORT.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 19802,
+      "mode": "644",
+      "sha256": "b42f7613865f400c449872ad1dae91bb77609dd7e7e19dbbb97c82e8afb0b865"
+    },
+    {
+      "path": "proofs/phase-h3/H3A-PROCESS-ARCHITECTURE.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 10047,
+      "mode": "644",
+      "sha256": "e7e08463a899e6b404281d100aef7840026a0cbbd367b7c78d3558a89211146f"
+    },
+    {
+      "path": "proofs/phase-h3/evidence/default-config-run.txt",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 1401,
+      "mode": "644",
+      "sha256": "686f2c700bdb0c8d40d3c249c7b37cb74ba00977b206c33f40932e826b88b04c"
+    },
+    {
+      "path": "proofs/phase-h3/h3-results.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 6144,
+      "mode": "644",
+      "sha256": "acc6147de2281d505b5411332c706ccede914faa70970cbf314bdd17c5c38f8d"
+    },
+    {
+      "path": "proofs/phase-h3/harness/desktop-managed-proof.mjs",
+      "category": "proof-harness",
+      "reason": "proof harness or its native source; regenerates its own run/ output",
+      "bytes": 10298,
+      "mode": "644",
+      "sha256": "0c1df55a73b95026bee0f816a570f2d136124acb4aeef620d2ab5365c269672f"
+    },
+    {
+      "path": "proofs/phase-i-c/claude-cli-stage2b1-proof.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 23702,
+      "mode": "644",
+      "sha256": "03c0a65a856bb833c802f530adfd8926904dc5a7c7da50b905676f2b4506a604"
+    },
+    {
+      "path": "proofs/phase-i-c/claude-managed-proof.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 25353,
+      "mode": "644",
+      "sha256": "ea0e5dab44c55cafb6cddd05a830467b7dbc8cb677f3a5ae75250be875b30045"
+    },
+    {
+      "path": "proofs/phase-i/agent/reference-agent.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 5032,
+      "mode": "644",
+      "sha256": "e6f80cf9585bfdc145c2924ea17537dd77f733db6eeb4c7057d60e2b09bfd2f8"
+    },
+    {
+      "path": "proofs/phase-i/compatibility.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 4980,
+      "mode": "644",
+      "sha256": "0b6471135a9da90f61fb63612b644b4f4a293893c6e929a72acb6fed9dbec91b"
+    },
+    {
+      "path": "proofs/phase-i/generic-runtime-proof.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 16969,
+      "mode": "644",
+      "sha256": "cf2acbf6143922f55b6dc3797a0fdf091bf8c14d50e58d7c2ffb7ddbac25eca1"
+    },
+    {
+      "path": "proofs/phase-i/generic-runtime-results.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 8494,
+      "mode": "644",
+      "sha256": "6e3011f906e7481e4e3832fd8c226b0cc0ddafb2faea28068094831e98df0d60"
+    },
+    {
+      "path": "proofs/phase-sr2/STAGE-1.3-ANCESTOR-CLOSURE.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 2104,
+      "mode": "644",
+      "sha256": "1080070ae65529b36c89467788cc246adfde414c7112f6eeb7556fce5a51806c"
+    },
+    {
+      "path": "proofs/phase-sr2/pivot-results.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 4114,
+      "mode": "644",
+      "sha256": "cc32afd03ec7a7e50f86e04ac1395247de7c7c0357853a0ea442e77c900a6973"
+    },
+    {
+      "path": "proofs/phase-sr2/seatbelt-pivot-proof.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 8510,
+      "mode": "644",
+      "sha256": "afe29e4e11143e0347244977204a938b6041905cf4ecdb7d8d87b2b64417a051"
+    },
+    {
+      "path": "proofs/phase-sr2e/a2-a3-same-uid-proof.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 7749,
+      "mode": "644",
+      "sha256": "2ed4d457577dc67157230c96a8e5e421b9989abd626fe50381d39424c3f120a5"
+    },
+    {
+      "path": "proofs/phase-sr2e/a2-a3-same-uid-results.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 1943,
+      "mode": "644",
+      "sha256": "6b1557304e78b1605c369316fa8009266473c93dcbe1ffa282430c097debbbd5"
+    },
+    {
+      "path": "proofs/phase-sr2e/claude-v2-proof.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 28343,
+      "mode": "644",
+      "sha256": "569eb2def256feff733781e12a4e56d75a92b820393e6e8d7eab451b38504275"
+    },
+    {
+      "path": "proofs/phase-sr2e/f1-pivot-proof.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 10515,
+      "mode": "644",
+      "sha256": "c75c77f016ac9e23f7262cdd520e2e4e5104a448a4609788ca1183dca6f0f1b6"
+    },
+    {
+      "path": "proofs/phase-sr2e/f1-pivot-results.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 6142,
+      "mode": "644",
+      "sha256": "44cd4f07d35841fc074287845bacebac787e8527377b1cd87d582f4d38eed822"
+    },
+    {
+      "path": "proofs/phase-sr2f/README.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 3243,
+      "mode": "644",
+      "sha256": "159dc8daa01a36c14771c078b24fb07ffeaae579734a2cd00abd00e6b60b3c7c"
+    },
+    {
+      "path": "proofs/phase-sr2f/a2-a3-results.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 1784,
+      "mode": "644",
+      "sha256": "197fa58c01ff802ab3de68343ef4c353f51ac90cdfba60014fc2ad1b2181aea0"
+    },
+    {
+      "path": "proofs/phase-sr2f/baseline.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 2628,
+      "mode": "644",
+      "sha256": "d9704ebe99466da1a4ee5aa8526247f23a26d3b7db9e68c4ab8ca7e7f7a1a9b1"
+    },
+    {
+      "path": "proofs/phase-sr2f/baseline.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 4354,
+      "mode": "644",
+      "sha256": "cf8f718ffb86006722c838fba292873d50bdbdce4eb08bcff516e5d792ce2bbb"
+    },
+    {
+      "path": "proofs/phase-sr2f/f1-results.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 4586,
+      "mode": "644",
+      "sha256": "70b9bb063e67d3a508737fa63c3c860e80d2dd530aa5e9847d32b0f36ba18cdd"
+    },
+    {
+      "path": "proofs/phase-sr2f/run-proof.sh",
+      "category": "proof-harness",
+      "reason": "proof shell harness",
+      "bytes": 1009,
+      "mode": "755",
+      "sha256": "b1e5c90c1d9c241f8c3eedb00456c72bc74095c7f3209810cc7dc475a278c559"
+    },
+    {
+      "path": "proofs/phase-sr2f/trust-authority-proof.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 12480,
+      "mode": "644",
+      "sha256": "5488004d2accf2f5898cd0c37caa7454c8205b8eb3d4d0b7cdaf310e2e15197d"
+    },
+    {
+      "path": "proofs/phase-sr2f/trust-authority-results.json",
+      "category": "proof-evidence",
+      "reason": "measured proof output, developer paths replaced by $REPO_ROOT/$HOME/$FIXTURE_ROOT",
+      "bytes": 2483,
+      "mode": "644",
+      "sha256": "d750b89f5fe51ecdc6f4ee848498087c0b633b00cb7f64f1da0ad733c22085ac"
+    },
+    {
+      "path": "proofs/phase-sr2g-p1a/p1a-test-results.txt",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 2742,
+      "mode": "644",
+      "sha256": "673663f95470752c66830c07ae95335bfdb13e14d295087494f55b3cf56c0cd6"
+    },
+    {
+      "path": "proofs/phase-sr2g-p1a/run-tests.sh",
+      "category": "proof-harness",
+      "reason": "proof shell harness",
+      "bytes": 202,
+      "mode": "755",
+      "sha256": "d3cce4b5b334d76380e341b8afde9f7b22cfd419ec8d800c27356c737152eb54"
+    },
+    {
+      "path": "proofs/phase-sr2g-p1a2/new1-repro-after-fix.txt",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 330,
+      "mode": "644",
+      "sha256": "221611a2779fa3e28b67d28ab6aee0f0af1afe8ac46290fd33978fe78bd04445"
+    },
+    {
+      "path": "proofs/phase-sr2g-p1a2/new1-repro-before-fix.txt",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 267,
+      "mode": "644",
+      "sha256": "cc31b57f96c44a5d4baf966860fcb90043448017cab10ca3a690a3847633b51a"
+    },
+    {
+      "path": "proofs/phase-sr2g-p1a2/new1-verifier-override-repro.mjs",
+      "category": "proof-harness",
+      "reason": "proof driver",
+      "bytes": 4918,
+      "mode": "644",
+      "sha256": "3100edd591607733e7b5c4a48eb4692c591a939d622c952d79c4a7f8d60637f2"
+    },
+    {
+      "path": "proofs/phase-sr2g/PRIVILEGED-EXPERIMENT-PROPOSAL.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 7010,
+      "mode": "644",
+      "sha256": "74e68ba783fc9bc69bf04eef0eb496bc5c119a90ef3a3d0b76de51c2110cb65d"
+    },
+    {
+      "path": "proofs/phase-sr2g/README.md",
+      "category": "proof-report",
+      "reason": "decision record, measurement note or captured output",
+      "bytes": 1517,
+      "mode": "644",
+      "sha256": "8da7859946b974e331083710beda13fd378880819d8aa1bc0ec4ddaa3409d9b0"
+    },
+    {
+      "path": "proofs/phase-sr2g/run-tests.sh",
+      "category": "proof-harness",
+      "reason": "proof shell harness",
+      "bytes": 775,
+      "mode": "755",
+      "sha256": "ca796076364496c512ab812c44ff44598547403950a4140951cb25b0136dac7a"
+    },
+    {
+      "path": "release-clean-clone-report.json",
+      "category": "metadata",
+      "reason": "machine-readable release gate results",
+      "bytes": 5924,
+      "mode": "644",
+      "sha256": "ebc3d5003a3fc008828c45d1f367e50774882c3c6b4db0cb8f74864cce62a430"
+    },
+    {
+      "path": "scripts/build-native.sh",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 1712,
+      "mode": "755",
+      "sha256": "78eae8157426059c3b17855cb3b0b1164971db5c73626edadb04a655d747c16d"
+    },
+    {
+      "path": "scripts/check-test-files.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 1400,
+      "mode": "755",
+      "sha256": "b6d27e6f022aa87208d9996f2933ff7c5778aa96c8ccf3f84d7694efba330d56"
+    },
+    {
+      "path": "scripts/judge-evidence.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 2686,
+      "mode": "644",
+      "sha256": "f94845103f388dfe5874ceecfe916d9119bb75be4304b5062947cf00ccbb9682"
+    },
+    {
+      "path": "scripts/kavach-boundary-proof.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 17896,
+      "mode": "644",
+      "sha256": "f31772acccb71b7eac08651be71575c98ac8d62142bea70ed064fe434dcf49fe"
+    },
+    {
+      "path": "scripts/kavach-ipc-audit.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 17067,
+      "mode": "644",
+      "sha256": "90b9dcd254e7d02a783624caac11a5007082d4d506fa9f98351dd939b4666ad5"
+    },
+    {
+      "path": "scripts/kilo-capability-probe.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 8154,
+      "mode": "644",
+      "sha256": "67bfc19feb4d44401c10bf1e23bb9302876555edb362a61e2d418e43011da9f1"
+    },
+    {
+      "path": "scripts/kilo-managed-session-proof.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 25674,
+      "mode": "644",
+      "sha256": "4e8649d7b29e40deab0f4866e0773d616a946028898408ba4f3ae489a27d644f"
+    },
+    {
+      "path": "scripts/kilo-native-hook-probe.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 6759,
+      "mode": "644",
+      "sha256": "254c9da5587ffe1a6fb07f14d70b254fd356b27e5da6508301a36462e515a143"
+    },
+    {
+      "path": "scripts/public-demo.mjs",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 3072,
+      "mode": "644",
+      "sha256": "5a94c0dffb8902e7789f87413c110674cb78e5a66fc381b9ef882ec51d1d3d29"
+    },
+    {
+      "path": "scripts/release-manifest.mjs",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 6507,
+      "mode": "755",
+      "sha256": "45939b5e5ec75d58863dc19f74baacbf7e27f75afc012df4070bab22859e0263"
+    },
+    {
+      "path": "scripts/sanitize-evidence.mjs",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 10292,
+      "mode": "755",
+      "sha256": "933c88c624fa2dec557b9eda9d03f73d86280f8f6c2e01090c51d1c4573ce28f"
+    },
+    {
+      "path": "scripts/sr2-stage13-proof.mjs",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 6549,
+      "mode": "644",
+      "sha256": "773c19804d46fce799fc3979d77dc86f72d09f854e2702ebc4ee6c05ce9c07e1"
+    },
+    {
+      "path": "scripts/sync-deepai-t3.mjs",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 14819,
+      "mode": "644",
+      "sha256": "8990582eae09b6fc1399f1c6b7cc711457ce36e9d163359e75cd123327ee50b7"
+    },
+    {
+      "path": "scripts/t3-anchor-closure.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 13724,
+      "mode": "644",
+      "sha256": "7f91746de02dabee56cf9776a6d6c228c9d12140ce66615211bf4a9d2054eb37"
+    },
+    {
+      "path": "scripts/t3-smoke.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 6546,
+      "mode": "644",
+      "sha256": "ed805a02517d035e66517429070042426366bb414e4228d5b468dc2e0d78a14c"
+    },
+    {
+      "path": "scripts/test-integration.js",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 1655,
+      "mode": "755",
+      "sha256": "9f65ec8fcb98f6288edb6dd593751f192ffea3b1e4dd11274e73bda578e1c752"
+    },
+    {
+      "path": "spawner",
+      "category": "source",
+      "reason": "installed spawner entrypoint (launch listener and drop-exec child)",
+      "bytes": 704,
+      "mode": "755",
+      "sha256": "eee309f003b33df079778613a6140725b90a6a9f1b5cd39bac2d5d6af499ed6a"
+    },
+    {
+      "path": "src/adapters/evidence-pipeline.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 3936,
+      "mode": "644",
+      "sha256": "584adc50e9cce7891bcd067d74630b54a0a59049ca3a47980c99f5abfdf432d1"
+    },
+    {
+      "path": "src/adapters/local/development-event-aggregator.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 7239,
+      "mode": "644",
+      "sha256": "4143cb8470bcf386386e44cbc3b412315f8313494fad6724452878d1ed96536f"
+    },
+    {
+      "path": "src/adapters/local/local-file-anchor-adapter.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 6650,
+      "mode": "644",
+      "sha256": "7878de5887336000b4805dbd401643db86d45929aa62afb7bde766a2aa37c03c"
+    },
+    {
+      "path": "src/adapters/t3/evidence-map-store.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 5793,
+      "mode": "644",
+      "sha256": "5cb078eb4d5889343fa71dc3d6605de17309e09eef2ee334a473f4125867f59c"
+    },
+    {
+      "path": "src/adapters/t3/mock-t3-map-store.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 1543,
+      "mode": "644",
+      "sha256": "6b4f8f744d6353e15cc2e5b4ecff98fe63b08e4b3ee85654b60de2e1a9caf9ae"
+    },
+    {
+      "path": "src/adapters/t3/t3-bridge-map-store.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 5561,
+      "mode": "644",
+      "sha256": "c1e108adbee06cde32d17b4ebddac854fb7d1554a0240f2c9ac0a0f4417fc8e1"
+    },
+    {
+      "path": "src/adapters/t3/terminal3-anchor-adapter.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 5921,
+      "mode": "644",
+      "sha256": "bb446ef64af19d33529cd9efba13f511227eb630c8f20b8f3b5528c7eb92636b"
+    },
+    {
+      "path": "src/cli.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 29710,
+      "mode": "644",
+      "sha256": "34d20a2f84a75881363b6fec2da746881af938c149f6dbee7481b7d6d2a5e1d8"
+    },
+    {
+      "path": "src/core/action-context.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 6447,
+      "mode": "644",
+      "sha256": "600c0b2c5c926ce26871bbd0e316f127154c0013edab4c1987a9c79a5a53b535"
+    },
+    {
+      "path": "src/core/channel-policy.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 3203,
+      "mode": "644",
+      "sha256": "1c74075ef8894cd7fa22c9605ebb9c80fa2f3d4facc3313936b05363152a453a"
+    },
+    {
+      "path": "src/core/checkpoint-engine.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 19353,
+      "mode": "644",
+      "sha256": "582f6302d8d578195940ff8a996fb515d60edd2ac840f1427eb0980cb2fe5830"
+    },
+    {
+      "path": "src/core/evidence-v2.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 8406,
+      "mode": "644",
+      "sha256": "dc47a50ebed3d257103436089cc210e981dad66149914d283175ebb59f8b38ff"
+    },
+    {
+      "path": "src/core/evidence/evidence-anchor.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 1952,
+      "mode": "644",
+      "sha256": "da4fafb3f426b8887d582811d71ed5cf799a92b6a21c10a739a9868c5e0a2b4f"
+    },
+    {
+      "path": "src/core/evidence/evidence-packet.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 4156,
+      "mode": "644",
+      "sha256": "ea7e5701c87202a28d2a9a0da6e3bef05b8c0b9949e224784fc6a71bb08d2bec"
+    },
+    {
+      "path": "src/core/flight-recorder.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 27190,
+      "mode": "644",
+      "sha256": "747d0e2658cca11a8f7dbbfa191b67323fff41a9d0cc6f7638d110f0d56a57c8"
+    },
+    {
+      "path": "src/core/kavach-core.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 51207,
+      "mode": "644",
+      "sha256": "a1e123138c26ded784490bd40514995566d76631ca6b121edcad65d1720dc7a8"
+    },
+    {
+      "path": "src/core/kavach-home.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 7104,
+      "mode": "644",
+      "sha256": "989125617d293c09ef6fe87a9fe563a152f42d140bf2eb21a770654ed8e08ed0"
+    },
+    {
+      "path": "src/core/policy-config.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 18876,
+      "mode": "644",
+      "sha256": "2478e79ad700697fba41ccde0b24926dedf64af3dba771ca8f4ed40bdee58b14"
+    },
+    {
+      "path": "src/core/policy-engine.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 3403,
+      "mode": "644",
+      "sha256": "601a67522e61622346308c1a2aea13e8845aa7142b70fb7475da2cc597acbb07"
+    },
+    {
+      "path": "src/core/protected-read.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 5108,
+      "mode": "644",
+      "sha256": "5aa775e6ccad08636d620dd5a843f24b5710a951d5928e0ce04cf734ae28cf78"
+    },
+    {
+      "path": "src/core/read-broker.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 11328,
+      "mode": "644",
+      "sha256": "451c0910540f00edcc5ca11ac6037c5db2fd2fb6a6a2f348dcf6ef4c55e787f3"
+    },
+    {
+      "path": "src/core/replay-engine.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 9925,
+      "mode": "644",
+      "sha256": "da63584d5a67649eac6df45187402059a147a684d2a2d945189e3a283dff5838"
+    },
+    {
+      "path": "src/ipc/broker-protocol.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 11430,
+      "mode": "644",
+      "sha256": "804a07e0552aa5693c642dec618c7c7a0b5f595857efd8c23291e0f097f215cf"
+    },
+    {
+      "path": "src/ipc/core-signing.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 11495,
+      "mode": "644",
+      "sha256": "9ee37e592a07f9b1f21dfa344dc6a78df678288af1c88667c5b7c4cfb0a48c80"
+    },
+    {
+      "path": "src/ipc/ipc-server.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 26929,
+      "mode": "644",
+      "sha256": "6cd1bd33e3c6d34793c7ccdca865e15a3b54f3e41bce93eba0d23e0a947e7900"
+    },
+    {
+      "path": "src/ipc/managed-channel.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 5349,
+      "mode": "644",
+      "sha256": "5da28daaa38e3dacefcb5b77dca353d84e151faa4bb8caf9c57a8b2917f7748e"
+    },
+    {
+      "path": "src/ipc/peer-identity.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 3106,
+      "mode": "644",
+      "sha256": "4ef6521d3cbc6a330e23f46e23e5c40180f63cbb5f728e89b0b1222a6601bc51"
+    },
+    {
+      "path": "src/ipc/service-admission.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 16005,
+      "mode": "644",
+      "sha256": "67e27797d7051f24c9cb5cba08189a4ab096530df283ff1358a98f7ba42b9988"
+    },
+    {
+      "path": "src/ipc/service-trust.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 16498,
+      "mode": "644",
+      "sha256": "c4fe00d92cc48c25d31276a7a48913bcfcb54680ceefbe726f9ec9a4ed0dc177"
+    },
+    {
+      "path": "src/ipc/trust-epoch.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 12297,
+      "mode": "644",
+      "sha256": "8d429e827deff76ce398cba22b7673a9f32ec39451ab363a10b6ca6a677c65f4"
+    },
+    {
+      "path": "src/native/helper-integrity.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 17307,
+      "mode": "644",
+      "sha256": "86c82d58d73328da1ddc20ac8f057607adb7409c507390da005d84a1494f4063"
+    },
+    {
+      "path": "src/native/hook-verdict.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 925,
+      "mode": "644",
+      "sha256": "6ecff5f8f3247438530b3044909995340361f84132f40bc88d48cd407ec805d0"
+    },
+    {
+      "path": "src/native/kavach-claude-hook.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 3664,
+      "mode": "644",
+      "sha256": "7961740339ac1226b84c6a065be53f88ec546aab0058388096c7bb12112b950a"
+    },
+    {
+      "path": "src/native/kavach-launch.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 9241,
+      "mode": "644",
+      "sha256": "8c2690826b29b95f74c861215e7359800311d426d71f48f4fd889c8160ba28e1"
+    },
+    {
+      "path": "src/native/kavach-mcp-serve.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 14008,
+      "mode": "644",
+      "sha256": "dfb0bbdaf5afda94f78421471a0caface2af1efc66b3a5cc3f5c5a9a8b8430ae"
+    },
+    {
+      "path": "src/native/kavach-openat.build.json",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 515,
+      "mode": "644",
+      "sha256": "4a1cf88e7544dc4175380e4d8d658e4e04186c8027dfae0c5c3d0770b80b7970"
+    },
+    {
+      "path": "src/native/kavach-openat.c",
+      "category": "native-source",
+      "reason": "C source of a helper or broker primitive; compiled by scripts/build-native.sh",
+      "bytes": 2950,
+      "mode": "644",
+      "sha256": "d191ea65e17d99f063b705e74748329e703f67cb4eafbe9ad2039bd5d8152992"
+    },
+    {
+      "path": "src/native/kavach-peercred.build.json",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 517,
+      "mode": "644",
+      "sha256": "d3b98d0896a9b577e600c031fe5a43e6313d524265f5f2df8c8c480d454623da"
+    },
+    {
+      "path": "src/native/kavach-peercred.c",
+      "category": "native-source",
+      "reason": "C source of a helper or broker primitive; compiled by scripts/build-native.sh",
+      "bytes": 3528,
+      "mode": "644",
+      "sha256": "1524c494c1e173b23b1e125aec665764eaf9f9077b527c22fa45f3592c0fa31d"
+    },
+    {
+      "path": "src/native/kavach-sandbox.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 6383,
+      "mode": "644",
+      "sha256": "da9f3f6cf3ee42c610f752bb7c2f22dde3f49cc5804af3f612702c657e2ad77e"
+    },
+    {
+      "path": "src/plugins/kilo/kilo-plugin.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 12498,
+      "mode": "644",
+      "sha256": "4c51fca1610491fc84cc1d992b5169d9f0314c80064d0ff48fa27ff6bf1d513a"
+    },
+    {
+      "path": "src/runtime/CONTRACT-v1.md",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 8342,
+      "mode": "644",
+      "sha256": "d4561dacd84b374d48a9bae38900d327123cb9159433fc486e63af283a14b472"
+    },
+    {
+      "path": "src/runtime/CONTRACT-v2-PROPOSED.md",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 12468,
+      "mode": "644",
+      "sha256": "986af9942a5ec382c33b4f26348d056b78e1076273bb00ae5fee5afe33222074"
+    },
+    {
+      "path": "src/runtime/adapters/base.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 5930,
+      "mode": "644",
+      "sha256": "99f99b63e7f48cf393cae30ebf1bf157f2bd515df956916b387be58fd0d3998b"
+    },
+    {
+      "path": "src/runtime/adapters/claude-code.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 12869,
+      "mode": "644",
+      "sha256": "6e669835e0d95fb200db88a08aa6bb9c06fc0173cc8b8a254712ca345c48fee2"
+    },
+    {
+      "path": "src/runtime/adapters/kilo.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 7470,
+      "mode": "644",
+      "sha256": "8aa912eba0d2221abc7b7f0573a32884198241bc2c6d41889adfcd0c08db9342"
+    },
+    {
+      "path": "src/runtime/adapters/reference.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 1377,
+      "mode": "644",
+      "sha256": "d45e28b71b4899aefb31809980db39d5a67dba1fc830b4a777c73dbdeb1eec00"
+    },
+    {
+      "path": "src/runtime/capability.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 1798,
+      "mode": "644",
+      "sha256": "88fc8c956ce5cc8db4d4e73e52e8384e10777b3d020cac793d7605a6ab1ced18"
+    },
+    {
+      "path": "src/runtime/compat.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 3193,
+      "mode": "644",
+      "sha256": "63edd197b609c6bc91d55705e0e13c406a2044774bed78aadd052a8e49152ae2"
+    },
+    {
+      "path": "src/runtime/contract.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 7466,
+      "mode": "644",
+      "sha256": "463656ad9b20ff297d83e1d4b5802a362064a0c043119789d3fbd5b19996fa60"
+    },
+    {
+      "path": "src/runtime/evidence.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 2131,
+      "mode": "644",
+      "sha256": "6e68e20b3d2dc54db65de8bbeb7faa1e4112b8f0e989b5ab4c8017d11d71aee2"
+    },
+    {
+      "path": "src/runtime/install-plan.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 28396,
+      "mode": "644",
+      "sha256": "9436db7b15c8a82f2408e139943ef315a52cbd4395b2be42fb61d54b4c0af72b"
+    },
+    {
+      "path": "src/runtime/isolation.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 3223,
+      "mode": "644",
+      "sha256": "a2405a67f68b497b4438877c501bc1af03973f37c0be1c7e07139b908ead4b01"
+    },
+    {
+      "path": "src/runtime/service-core.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 7325,
+      "mode": "644",
+      "sha256": "10e154c2ebce5566171664cae9c33f5b550378414d70231e748fb16cf768bbc7"
+    },
+    {
+      "path": "src/runtime/service-principal.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 23719,
+      "mode": "644",
+      "sha256": "6cda567e155595e444483421e6b71d4ba8c7dd93face73c419d49870f8b3f2e4"
+    },
+    {
+      "path": "src/runtime/service-state.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 17150,
+      "mode": "644",
+      "sha256": "690fdaf9331fe0f35f59e20ad706ee781d5ad4add297b1dadf447740aacd0f71"
+    },
+    {
+      "path": "src/runtime/spawner-client.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 6848,
+      "mode": "644",
+      "sha256": "813f3ac6a902b4ebd5266d41d17dd77729b0d3505915638b2179c09126dbb8bb"
+    },
+    {
+      "path": "src/runtime/spawner-listener.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 24760,
+      "mode": "644",
+      "sha256": "1a66bb1f8a149f311eb02215e12ca9627ded38d3f77d0ff288e5fff1351cee0f"
+    },
+    {
+      "path": "src/runtime/spawner.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 20149,
+      "mode": "644",
+      "sha256": "9389174a035cb42b3f596de6fa726a0bf2f016ad0231e853c1a660433daa3237"
+    },
+    {
+      "path": "src/runtime/stage.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 26081,
+      "mode": "644",
+      "sha256": "e216d158bbf957693dc4bb3655a9a15fffb0963f15a9c8a938f9d5d0ba43edcf"
+    },
+    {
+      "path": "src/runtime/supervisor.js",
+      "category": "runtime-contract",
+      "reason": "Runtime Contract v1 and the runtime adapters",
+      "bytes": 10020,
+      "mode": "644",
+      "sha256": "f12a022073c9faf04aa03a4bfbb8566b7f9fa8e829849604393bdc996d233c41"
+    },
+    {
+      "path": "src/server.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 3940,
+      "mode": "644",
+      "sha256": "06194294eb7ae616cfd9197a523e0076b470471694248280917c894599a6a19f"
+    },
+    {
+      "path": "src/service-server.js",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 1608,
+      "mode": "644",
+      "sha256": "06f0bb16d7d2e3ec57ba7a8e1d1a1bfc010ec036298f9000f935a1df38a6240d"
+    },
+    {
+      "path": "test/adapter-conformance.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 7789,
+      "mode": "644",
+      "sha256": "489964ee0de81e29e16adccc5ab481f3b7587687ec469ae35672081f62b3f1f9"
+    },
+    {
+      "path": "test/claude-code-adapter.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 13502,
+      "mode": "644",
+      "sha256": "4a48562dec2407ec41098661bcf82d1351de48ee8968e026d230b91ab42e1e78"
+    },
+    {
+      "path": "test/evidence/deepai-sync.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 7113,
+      "mode": "644",
+      "sha256": "f5058841fe59c05c427f1ba2151e25e97aa574feee3f403e785d34e9414b5a5b"
+    },
+    {
+      "path": "test/evidence/digest-test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 1375,
+      "mode": "644",
+      "sha256": "aab61ec3022c50d3219dee82b9348a7dea95aa50f33a83bc6de0986686b0e7ba"
+    },
+    {
+      "path": "test/evidence/evidence-pipeline.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 19922,
+      "mode": "644",
+      "sha256": "bd6a53c86ab98cdc9c3210faf9690825a30aee4fbd6e0114cb1ca3540a0219eb"
+    },
+    {
+      "path": "test/evidence/flight-recorder-timestamps.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 9350,
+      "mode": "644",
+      "sha256": "e9af1a580ccae3ac292c90bcafe0db298e7157c08f5005a31e52717d7c88e5ae"
+    },
+    {
+      "path": "test/evidence/t3-bridge-direct.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 1413,
+      "mode": "644",
+      "sha256": "f936936f80fc596e1015454d5c85716e3a2b8c7acdcc68519cb8b7959c14f3c5"
+    },
+    {
+      "path": "test/evidence/t3-bridge-hardened.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 10351,
+      "mode": "644",
+      "sha256": "6baa88497a4762f963a9b97a02d642e12f7b848f2292a0f489aaa8a2f37813de"
+    },
+    {
+      "path": "test/evidence/t3-bridge.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 3840,
+      "mode": "644",
+      "sha256": "44890c61b4bc85c124ac4bd2d8a4d95481482ec3c40942f9f4321599ee9ba336"
+    },
+    {
+      "path": "test/evidence/t3-closure-dryrun.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 7548,
+      "mode": "644",
+      "sha256": "cdc772e89593b2169f5e4629cdc79d5f7f6be859e83a4cbb6fe621dc0e85b8c0"
+    },
+    {
+      "path": "test/evidence/t3-e2e-integration.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 16841,
+      "mode": "644",
+      "sha256": "6207ada544149e63939e32e81c98477fbbd6f6851f8ed0c9fa7d4ab06e12ff8d"
+    },
+    {
+      "path": "test/evidence/t3-map-lifecycle.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 3300,
+      "mode": "644",
+      "sha256": "3c50e0f97de7c60beb50bbdef03661d3b6b481eb46378c863509312392870807"
+    },
+    {
+      "path": "test/fixtures/conformance-agent.mjs",
+      "category": "test-fixture",
+      "reason": "test fixture or isolation preload",
+      "bytes": 5614,
+      "mode": "644",
+      "sha256": "d528bb22b8a0571f838e73ddc3a3a152e7623928fae8c736d62d8ade9a043bcb"
+    },
+    {
+      "path": "test/fixtures/conformance.mjs",
+      "category": "test-fixture",
+      "reason": "test fixture or isolation preload",
+      "bytes": 11134,
+      "mode": "644",
+      "sha256": "eddaa7f53aedb8305539e88254d5cfbc52ae3e23a5b6a975815fcb12d6f49b80"
+    },
+    {
+      "path": "test/fixtures/descendant-client.mjs",
+      "category": "test-fixture",
+      "reason": "test fixture or isolation preload",
+      "bytes": 1784,
+      "mode": "644",
+      "sha256": "2ce7cf7706d2f4ee20d908362b8a5ce85709dc6b00e545aa0010878340d484de"
+    },
+    {
+      "path": "test/fixtures/isolate-home.mjs",
+      "category": "test-fixture",
+      "reason": "test fixture or isolation preload",
+      "bytes": 3400,
+      "mode": "644",
+      "sha256": "fee1a17107fb8db83232f9f79ce220c665de00958b8705a86ff4623015413b5c"
+    },
+    {
+      "path": "test/fixtures/managed-broker-child.mjs",
+      "category": "test-fixture",
+      "reason": "test fixture or isolation preload",
+      "bytes": 1684,
+      "mode": "644",
+      "sha256": "68124224c64213c5e7018e5ed84f6bb9e490d3aec59459ba203d3cc4e5c6addb"
+    },
+    {
+      "path": "test/fixtures/managed-signed-client.mjs",
+      "category": "test-fixture",
+      "reason": "test fixture or isolation preload",
+      "bytes": 603,
+      "mode": "644",
+      "sha256": "1992df5c1b05f52383a3d398bcdcaed4c4209b01eb411628da08c659a877a2d1"
+    },
+    {
+      "path": "test/fixtures/raw-legacy-client.mjs",
+      "category": "test-fixture",
+      "reason": "test fixture or isolation preload",
+      "bytes": 1115,
+      "mode": "644",
+      "sha256": "ac1f9845d47bfc2bc28b6619a58cd177a2683ac29c0970d6f9a8f03edcdf41ca"
+    },
+    {
+      "path": "test/fixtures/raw-managed-client.mjs",
+      "category": "test-fixture",
+      "reason": "test fixture or isolation preload",
+      "bytes": 8372,
+      "mode": "644",
+      "sha256": "14a50f9615484cb7e8457d349fc5a0ccc8fa92883d227e48896e4ead9dd65f5a"
+    },
+    {
+      "path": "test/helper-integrity.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 9079,
+      "mode": "644",
+      "sha256": "a70c1a33b39988cca1ab8570f31b6a20c3669b926745d746a976609a8103558d"
+    },
+    {
+      "path": "test/index.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 20294,
+      "mode": "644",
+      "sha256": "9868e7011c1406c40704336e8d1d88bd39fd80c10e1a6ab3993c8af81052a678"
+    },
+    {
+      "path": "test/ipc-trust.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 11695,
+      "mode": "644",
+      "sha256": "67a7effae53021246c722f3102bd4a3c2f88e7c59d5316f323b4f8e1f229f161"
+    },
+    {
+      "path": "test/kavach-home.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 5283,
+      "mode": "644",
+      "sha256": "906bc35ece28ab60da70908dcb7900415f80de4ec9668fa9aaf2d4783abe04ac"
+    },
+    {
+      "path": "test/kilo-integration.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 9413,
+      "mode": "644",
+      "sha256": "61814c60f27fea5f4aed7f842f7822fdd400958584c95a74133cef0536003ec8"
+    },
+    {
+      "path": "test/launch-authority.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 7203,
+      "mode": "644",
+      "sha256": "26aad72aec330b4047902e10911784836404f5d05cc6b9c03e89460ba26ac39c"
+    },
+    {
+      "path": "test/launch.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 5491,
+      "mode": "644",
+      "sha256": "37c98c5da811710d2f1b94e32c7271d2b75f4f6b9185e1b271b37b8f6d4c3072"
+    },
+    {
+      "path": "test/launchservices-escape.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 6446,
+      "mode": "644",
+      "sha256": "518adf3eab40700590d4e234d622a21e1772e883786bb3b9c34b5e4044d13ada"
+    },
+    {
+      "path": "test/legacy-channel.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 5681,
+      "mode": "644",
+      "sha256": "b4711b9a0b91ac5c2cffa4b96bf5f6ac751e8e3eaa3cb7a7a7eddd6c2198ded1"
+    },
+    {
+      "path": "test/listener-startup-failure.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 3817,
+      "mode": "755",
+      "sha256": "7447a669b3cf67f497bc559e611cd77e013ef3bb920a2ef6067157fa80cef521"
+    },
+    {
+      "path": "test/managed-session.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 2872,
+      "mode": "644",
+      "sha256": "eec20a12d00c2071a1ea40c15c66c8e24daa4baa32fa8bda4d5d3f1db22e0a9f"
+    },
+    {
+      "path": "test/os-boundary.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 2794,
+      "mode": "644",
+      "sha256": "e26031ead492d570cb85f1cf8b29ba90cb99462ea36fdcb7a4cd08c202601b95"
+    },
+    {
+      "path": "test/p1.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 56028,
+      "mode": "644",
+      "sha256": "bf09174f376f9deb9bf957de30c4ef03dd07e894ce320ae8f2e49b869b1dfdbf"
+    },
+    {
+      "path": "test/production-path-isolation.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 14605,
+      "mode": "644",
+      "sha256": "81bc140497f8b4c1ecbd33d34a5b2e2fef134687f0a1835486efa089babc1bc8"
+    },
+    {
+      "path": "test/production.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 10694,
+      "mode": "644",
+      "sha256": "79b8e095d4e12003668da42b943580f895fd2b5a5edabda86e73a65507ad1d1b"
+    },
+    {
+      "path": "test/read-broker.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 24538,
+      "mode": "644",
+      "sha256": "7273cb2a4570874a2cd7407374942325117e92e55f99a4c88e87f88f2cca97b8"
+    },
+    {
+      "path": "test/runtime-boundaries.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 14894,
+      "mode": "644",
+      "sha256": "c160c05fb602712dc498a938ae60bab0193e82c39469e0d3a8bf1147f297debb"
+    },
+    {
+      "path": "test/runtime-contract.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 9434,
+      "mode": "644",
+      "sha256": "86c9f20b71c78919bdb84dd708a9e750fbb1aebdad8057303f38ef382e9701fa"
+    },
+    {
+      "path": "test/sr2-defect-regressions.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 10681,
+      "mode": "644",
+      "sha256": "7aae69e3e8939336e2574b1ffafeac228482001f3b291f1548a1c3fea602d77a"
+    },
+    {
+      "path": "test/sr2-stage1.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 14264,
+      "mode": "644",
+      "sha256": "895b1be147e6282b82192bcd8d68d10c3454f56f58bce0e11f882d3b998df60e"
+    },
+    {
+      "path": "test/sr2-stage13.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 7397,
+      "mode": "644",
+      "sha256": "e799b4af4d180cc3341e9c935a94aa63dcb7e441bedb48fa4f60fdd667353ffd"
+    },
+    {
+      "path": "test/sr2-stage2a.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 19627,
+      "mode": "644",
+      "sha256": "ddc15f1a126f00fefad616f6b790de0848d5891ee9489d4b769754a305fe628c"
+    },
+    {
+      "path": "test/sr2-stage2a1.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 16929,
+      "mode": "644",
+      "sha256": "f03243d3b023d32a06b8d75c82129055b39b6cb88fc39a3b8006d421bc8f8204"
+    },
+    {
+      "path": "test/sr2-stage2b.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 21353,
+      "mode": "644",
+      "sha256": "71f0ef72fe3421362bd254d028cac337f29573494038f1eac4835aba21b5d664"
+    },
+    {
+      "path": "test/sr2-stage2b1.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 1506,
+      "mode": "644",
+      "sha256": "ef98d697bf475dc98c5e7f7087cf20de2f93a1181c9d15eb616dd3e63dae1e7b"
+    },
+    {
+      "path": "test/sr2-stage2c-a.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 12289,
+      "mode": "644",
+      "sha256": "473194903d5b52516f45f98a4c8e261fe571c0e262097ca0cc53ac7cf6dd809d"
+    },
+    {
+      "path": "test/sr2-stage2c-b.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 12002,
+      "mode": "644",
+      "sha256": "0e5609e30f13713d09b2e673beda7b878c8ef22644bda0173be15d18f3b07600"
+    },
+    {
+      "path": "test/sr2-stage2c-c.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 18861,
+      "mode": "644",
+      "sha256": "809548939c2ac7ffaad8862ba5751bdb83aec5375bdc88c760ca1d66083abec2"
+    },
+    {
+      "path": "test/sr2-stage2c1.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 7699,
+      "mode": "644",
+      "sha256": "8d2bcd93b9127f1d98c2799424c9718060eb355e0f111b86f2a23b4621301ba5"
+    },
+    {
+      "path": "test/sr2-stage2d.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 18673,
+      "mode": "644",
+      "sha256": "07e541fc672e72f0e7bb63b3c6b16029ce146386a6683320767076a8ed1119e1"
+    },
+    {
+      "path": "test/sr2-stage2g-p1a.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 19636,
+      "mode": "644",
+      "sha256": "2519b0bdfaf45ad784e1fa4cc7b5964cdea83abaa197fb0f4bf8de171c9916a3"
+    },
+    {
+      "path": "test/sr2-stage2g-p1a2.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 26318,
+      "mode": "644",
+      "sha256": "786814f4d8b545855399c163f4b3aeeca0a9e08f73a2e6c92b08240c85b055ed"
+    },
+    {
+      "path": "test/sr2-stage2g-p1a4.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 40346,
+      "mode": "644",
+      "sha256": "8a282f2240a51741c0ab446a3004aa13e1fb4029dee7ea679726974aa740fa7b"
+    },
+    {
+      "path": "test/sr2-stage2g-p1a51.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 33935,
+      "mode": "644",
+      "sha256": "66b9ae0d6e9204b2df5ad1211583c30f497688d3bbc44e761693742d2c893b70"
+    },
+    {
+      "path": "test/sr2-stage2g.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 20737,
+      "mode": "644",
+      "sha256": "eeeb4895a2c445014ab7a78c77592da130ff973799042b50ee391436d27207ff"
+    },
+    {
+      "path": "test/sr2-trust-state.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 12947,
+      "mode": "644",
+      "sha256": "3cdc219e1d547a26f2725f43fdebf84602dffa439a24507b806ee3f1fa2b0ef6"
+    },
+    {
+      "path": "test/stage-b.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 7905,
+      "mode": "644",
+      "sha256": "29121dff1701507759149af3fc3ecd9ffc12caa58c34adcd45268a7a3526bf61"
+    },
+    {
+      "path": "test/stage-c.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 13752,
+      "mode": "644",
+      "sha256": "346185bc413cd0e929cb8ebd3616d3126408d7f4a3447e1c09c10c0820494948"
+    },
+    {
+      "path": "ui/index.html",
+      "category": "ui",
+      "reason": "read-only evidence ledger page",
+      "bytes": 4795,
+      "mode": "644",
+      "sha256": "e74808959441e551dda3b7acd1643a6f5189f4a45032f878ce3376c4e4e83369"
+    },
+    {
+      "path": "ui/receipts.js",
+      "category": "ui",
+      "reason": "read-only evidence ledger page",
+      "bytes": 1296,
+      "mode": "644",
+      "sha256": "b25d351ef96305d69461fa59af85dc10e32e27c6b5847024e5c255479a558a23"
+    }
+  ]
+}

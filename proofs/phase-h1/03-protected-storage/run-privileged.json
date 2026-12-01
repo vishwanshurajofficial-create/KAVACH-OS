@@ -1,0 +1,15 @@
+{
+  "mode": "privileged",
+  "ran": false,
+  "privilegeGate": {
+    "reason": "no non-interactive root",
+    "detail": "sudo requires a password; a service-identity proof needs chown + run-as-_www",
+    "serviceUser": "_www",
+    "needed": [
+      "root (or admin) to chown the vault to a service identity",
+      "root to run the Core as that identity, as launchd would with UserName",
+      "root to install the Core outside the 0750 home directory it currently sits in"
+    ]
+  },
+  "checks": []
+}

@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+'use strict';
+
+// The installed spawner entrypoint (installed at
+// /Library/Application Support/KAVACH/app/spawner, root:wheel 0555).
+//
+// Run by the spawner LaunchDaemon as root. Exactly two modes:
+//   (no arguments)  the persistent, narrowly scoped launch listener
+//   --drop-exec     the per-request privilege-transition child; never run by
+//                   hand, its launch spec arrives on fd 3
+//
+// See src/runtime/spawner-listener.js for the design and its documented risks.
+
+import { runSpawnerListener } from './src/runtime/spawner-listener.js';
+
+runSpawnerListener().catch((err) => {
+  process.stderr.write(`KAVACH_SPAWNER ${err.message}\n`);
+  process.exit(1);
+});
