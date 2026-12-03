@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// KAVACH public demonstration runner (v0.1.0 publication).
+// KAVACH public demonstration runner (Stage 2G-P1A.5.2).
 //
 // Chains the repository's existing, unprivileged, disposable-fixture proofs into
 // one reproducible demonstration. No root, no installation, no production
@@ -7,15 +7,11 @@
 // already exists; this script only sequences them and summarises the result.
 //
 //   node scripts/public-demo.mjs
-//   KAVACH_DEMO_CLAUDE=1 node scripts/public-demo.mjs   # include the managed-Claude stage
 //
 // Prerequisites: node_modules present (npm ci), native helpers built (done by
-// the pretest hook or scripts/build-native.sh).
-//
-// Publication note (v0.1.0): the managed-Claude stage is opt-in because current
-// Claude CLI/model versions no longer reproduce the historical 39/39 proof
-// (5 of 39 checks degrade; identical at the untouched baseline — CLI/model
-// drift, documented in proofs/PUBLIC-EVIDENCE-SUMMARY.md).
+// the stage-1 pretest hook or scripts/build-native.sh). Stage 2 needs the
+// Claude CLI on PATH (the managed-launch demonstration); it is skipped with a
+// notice when absent so the rest of the demonstration still runs.
 
 import { execSync } from 'node:child_process';
 
@@ -25,10 +21,9 @@ const stages = [
     cmd: 'node scripts/kavach-boundary-proof.js',
   },
   {
-    name: '2. Managed Claude launch (real CLI, disposable everything) — historical, degraded on current CLIs',
+    name: '2. Managed Claude launch (real CLI, disposable everything)',
     cmd: 'npm run prove:claude-v2',
     requires: ['claude'],
-    optIn: true,
   },
   {
     name: '3. Signed authorization decisions: ALLOW and DENY, fail-closed (broker/trust/legacy suites)',
@@ -55,11 +50,6 @@ function have(binary) {
 
 const results = [];
 for (const stage of stages) {
-  if (stage.optIn && !process.env.KAVACH_DEMO_CLAUDE) {
-    console.log(`\n=== ${stage.name} === SKIPPED (opt-in: set KAVACH_DEMO_CLAUDE=1)`);
-    results.push([stage.name, 'SKIPPED']);
-    continue;
-  }
   const missing = (stage.requires || []).filter((b) => !have(b));
   if (missing.length) {
     console.log(`\n=== ${stage.name} === SKIPPED (needs: ${missing.join(', ')})`);
@@ -74,7 +64,7 @@ for (const stage of stages) {
   } catch (err) {
     process.stdout.write(String(err.stdout || '').slice(-4000));
     process.stderr.write(String(err.stderr || '').slice(-4000));
-    results.push([stage.name, stage.optIn ? 'DEGRADED' : 'FAIL']);
+    results.push([stage.name, 'FAIL']);
   }
 }
 

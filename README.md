@@ -88,6 +88,27 @@ chain. Non-goals: root/kernel attacker, the operator themselves, physical
 access, side channels. The four-threat taxonomy (A1/A2/A3/F1) is defined in the
 table above and is not redefined.
 
+## Installation (v0.2.0)
+
+Experimental user-space CLI, macOS Apple Silicon only. Download the release
+installer, verify its published digest, read it, then run it under the
+documented clean-environment bootstrap (full trust model in
+[`docs/INSTALLATION.md`](docs/INSTALLATION.md)):
+
+```sh
+curl -fsSL -o /tmp/kavach-installer.sh https://github.com/vishwanshurajofficial-create/KAVACH-OS/releases/download/v0.2.0/install-kavach-0.2.0.sh && \
+curl -fsSL -o /tmp/kavach-installer.sh.sha256 https://github.com/vishwanshurajofficial-create/KAVACH-OS/releases/download/v0.2.0/install-kavach-0.2.0.sh.sha256 && \
+shasum -a 256 -c /tmp/kavach-installer.sh.sha256 && \
+less /tmp/kavach-installer.sh && \
+env -i HOME="$HOME" KAVACH_PREFIX="$HOME/.local" /bin/bash /tmp/kavach-installer.sh --version 0.2.0
+```
+
+The installer carries a release-specific embedded digest of its artifact. The
+bootstrap trust root is same-origin HTTPS/TLS — **no detached publisher
+signature and no independent publisher authentication**. Do not pipe `curl`
+into a shell. `kavach update` is deliberately version-pinned (explicit
+`--version`), and the CLI never silently falls back between service and A1 mode.
+
 ## Reproducible demonstration (no root, no installation)
 
 ```sh
@@ -106,7 +127,7 @@ reproduce the historical 39/39 result (see `proofs/PUBLIC-EVIDENCE-SUMMARY.md`).
 ## Tests
 
 ```sh
-npm test          # 482 tests, complete suite
+npm test          # 553 tests, complete suite
 npm run test:broker
 npm run test:evidence
 npm run audit:ipc

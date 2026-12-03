@@ -2,6 +2,49 @@
 
 All notable changes to this project are documented here.
 
+## v0.2.0 — 2026-12-03
+
+Experimental CLI release (public snapshot of the private development tree
+`fix/kavach-v020-publication-defects@e3db2b7f62c4cbf0142a2b3362b7f73ae1c14fa1`).
+
+### Added
+
+- `kavach` user-space CLI (`doctor`, `status`, `demo`, `launch`, `update`,
+  `uninstall`) over the research core
+- version-pinned macOS Apple Silicon installer (`install-kavach-<v>.sh`):
+  release-specific embedded artifact digest, validated fixed-toolchain
+  bootstrap, archive metadata/ACL/xattr policy, atomic activation, mutation
+  locking, clean-environment invocation documented
+- release packaging pipeline (`scripts/package-release.mjs`) that fails closed
+  if any trust-override or tool-lookup seam survives packaging, and generates
+  the documented installer sidecar (`install-kavach-<v>.sh.sha256`)
+- installed-layout regression suite (generated installer + installed shim)
+
+### Security (release pipeline)
+
+- v0.2.0 independent release audit findings F-01…F-15 remediated
+- R2-1…R2-7 remediated (toolchain substitution, ACL/xattr smuggling,
+  self-blessed rollback, runtime pinning, downgrade policy, locking, JSON
+  privacy)
+- independent R3 re-audit: no P0/P1/P2 at `adc030f`; R4 closed its four
+  conditional-GO conditions at `4eacb31`
+- publication-defect closure (R5): the documented install command matches the
+  installer's explicit `--version` pin contract and its verification sidecar is
+  pipeline-generated; one canonical install-root layout for
+  doctor/status/update/uninstall/shim; home-path redaction covers resolved
+  paths (`/var` -> `/private/var`)
+
+### Explicit limitations (unchanged)
+
+- macOS Apple Silicon only; Windows/Linux unsupported; Intel refused
+- user-space CLI only — no privileged service architecture is installed
+- artifact integrity = release-embedded digest; bootstrap trust = same-origin
+  HTTPS/TLS; **no detached publisher signature / independent publisher
+  authentication**
+- A1 limited evidence; A2 unresolved; A3 same-UID compromise demonstrated;
+  F1 unresolved; cross-UID proof NOT RUN; Kilo UNMANAGED/UNVERIFIED
+- **Production readiness: NO-GO**
+
 ## v0.1.0 — 2026-09-02
 
 First public research snapshot (curated snapshot of the private development tree

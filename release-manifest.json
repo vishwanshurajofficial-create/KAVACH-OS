@@ -4,26 +4,34 @@
   "generatedBy": "scripts/release-manifest.mjs",
   "note": "Excludes node_modules/, proofs/**/run/, compiled native helpers and other generated output. Regenerate with `node scripts/release-manifest.mjs`; verify with `--check`.",
   "totals": {
-    "files": 259,
-    "bytes": 2414868,
-    "unclassified": 0
+    "files": 273,
+    "bytes": 2582369,
+    "unclassified": 4
   },
   "byCategory": {
     "metadata": {
       "files": 4,
-      "bytes": 46069
+      "bytes": 46229
     },
     "integration": {
       "files": 1,
       "bytes": 308
     },
-    "doc": {
-      "files": 11,
-      "bytes": 68823
+    "unclassified": {
+      "files": 4,
+      "bytes": 18135
     },
     "phase-report": {
       "files": 15,
       "bytes": 289854
+    },
+    "doc": {
+      "files": 10,
+      "bytes": 71419
+    },
+    "script": {
+      "files": 20,
+      "bytes": 173624
     },
     "proof-report": {
       "files": 35,
@@ -37,13 +45,9 @@
       "files": 34,
       "bytes": 300828
     },
-    "script": {
-      "files": 16,
-      "bytes": 144512
-    },
     "source": {
-      "files": 42,
-      "bytes": 418430
+      "files": 44,
+      "bytes": 456257
     },
     "native-source": {
       "files": 2,
@@ -54,8 +58,8 @@
       "bytes": 230715
     },
     "test": {
-      "files": 50,
-      "bytes": 659462
+      "files": 55,
+      "bytes": 739133
     },
     "test-fixture": {
       "files": 8,
@@ -85,16 +89,16 @@
     },
     {
       "path": "CHANGELOG.md",
-      "category": "doc",
-      "reason": "publication metadata: license, security policy, contributing guide, changelog",
-      "bytes": 2100,
+      "category": "unclassified",
+      "reason": "NO RULE - visible so it cannot hide",
+      "bytes": 4204,
       "mode": "644",
-      "sha256": "53c33623d285902049e241899040dd19dda820b789f3873a456a2b1d6f6f810b"
+      "sha256": "791183ac8c2beee21359100e1d7bdafa1a5405540261a8412e6808593e4ee517"
     },
     {
       "path": "CONTRIBUTING.md",
-      "category": "doc",
-      "reason": "publication metadata: license, security policy, contributing guide, changelog",
+      "category": "unclassified",
+      "reason": "NO RULE - visible so it cannot hide",
       "bytes": 1379,
       "mode": "644",
       "sha256": "b14c329a4e8070a5916c131cd83c1706cadf8a026196b1e1eca0d922935b6286"
@@ -117,8 +121,8 @@
     },
     {
       "path": "LICENSE",
-      "category": "doc",
-      "reason": "publication metadata: license, security policy, contributing guide, changelog",
+      "category": "unclassified",
+      "reason": "NO RULE - visible so it cannot hide",
       "bytes": 11358,
       "mode": "644",
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
@@ -231,17 +235,41 @@
       "path": "README.md",
       "category": "doc",
       "reason": "entry point: claims, limits, reproduce instructions",
-      "bytes": 8311,
+      "bytes": 9491,
       "mode": "644",
-      "sha256": "01dd159dd8ef314db7b00f36e3916ead8f244b46e21d1ee63aa817a393a97970"
+      "sha256": "ccab94e5e3bd2d19f55d77f4204a6a89e4c6b8bd04ff592b38f1b0030c718377"
     },
     {
       "path": "SECURITY.md",
-      "category": "doc",
-      "reason": "publication metadata: license, security policy, contributing guide, changelog",
+      "category": "unclassified",
+      "reason": "NO RULE - visible so it cannot hide",
       "bytes": 1194,
       "mode": "644",
       "sha256": "d9708d77324d0fabb0d27af6d5e5b217bcce0b17a9b54c02e3fcaeca02bbd1f4"
+    },
+    {
+      "path": "bin/kavach.js",
+      "category": "script",
+      "reason": "installed CLI entry point",
+      "bytes": 417,
+      "mode": "755",
+      "sha256": "029fa3a110ea1177a15071cf599856145dc85295e528a14c676daafd7085a589"
+    },
+    {
+      "path": "docs/CLI.md",
+      "category": "doc",
+      "reason": "reviewed design, identity, security-review or phase report",
+      "bytes": 4061,
+      "mode": "644",
+      "sha256": "aaa992b2250a70cddc2719a37aa8968ce162d994d14aca414f019aca7e72c4af"
+    },
+    {
+      "path": "docs/INSTALLATION.md",
+      "category": "doc",
+      "reason": "reviewed design, identity, security-review or phase report",
+      "bytes": 10755,
+      "mode": "644",
+      "sha256": "0ba80233640519b661fecd7c06f541ad069b97a8ea1a640757060f1fd40811a2"
     },
     {
       "path": "docs/P1A-02-SERVICE-IDENTITY.md",
@@ -292,6 +320,30 @@
       "sha256": "51d1ca6f2b30df4a8c205df9d6b09699940fe886f9868294b1fd43cfdbc516ff"
     },
     {
+      "path": "docs/WINDOWS-FUTURE.md",
+      "category": "doc",
+      "reason": "reviewed design, identity, security-review or phase report",
+      "bytes": 2631,
+      "mode": "644",
+      "sha256": "e1a09446d874ab4962f3e4f19280cfe0a7def92b561f43c83a34fb138f9ca7d3"
+    },
+    {
+      "path": "install/install-kavach.sh",
+      "category": "script",
+      "reason": "user-space installer and release tree verification",
+      "bytes": 22335,
+      "mode": "755",
+      "sha256": "738214ee15b1c4c83577ec17cd3d1105bae31707f515f456145148a74b9e5fca"
+    },
+    {
+      "path": "install/verify-tree.mjs",
+      "category": "script",
+      "reason": "user-space installer and release tree verification",
+      "bytes": 2132,
+      "mode": "644",
+      "sha256": "43f8e99469b3ca397ba89b475ca1ced0eef62fe67e6177463a6b5e4bae274389"
+    },
+    {
       "path": "package-lock.json",
       "category": "metadata",
       "reason": "package metadata / resolved dependency lock",
@@ -303,9 +355,9 @@
       "path": "package.json",
       "category": "metadata",
       "reason": "package metadata / resolved dependency lock",
-      "bytes": 3480,
+      "bytes": 3640,
       "mode": "644",
-      "sha256": "26a552a42cc5393a4c7130c03f07e8ec777d166a155c84a7a6ed4c2273955aa8"
+      "sha256": "eef0b790bdee5ea5285f25b13b52c146b2120717938253770a696e1ba1f8a1c2"
     },
     {
       "path": "proofs/PUBLIC-EVIDENCE-SUMMARY.md",
@@ -1084,20 +1136,28 @@
       "sha256": "254c9da5587ffe1a6fb07f14d70b254fd356b27e5da6508301a36462e515a143"
     },
     {
+      "path": "scripts/package-release.mjs",
+      "category": "script",
+      "reason": "proof runner, audit, sanitizer, native build or release tooling",
+      "bytes": 4753,
+      "mode": "644",
+      "sha256": "8c764ef042380b3240502517ff44a7634f02d38cc3e7b582f557f20d3850dab6"
+    },
+    {
       "path": "scripts/public-demo.mjs",
       "category": "script",
       "reason": "proof runner, audit, sanitizer, native build or release tooling",
-      "bytes": 3072,
+      "bytes": 2563,
       "mode": "644",
-      "sha256": "5a94c0dffb8902e7789f87413c110674cb78e5a66fc381b9ef882ec51d1d3d29"
+      "sha256": "e955bc8014944738c1ec14df9dec634a8bafe33f3f008ae3c2e2142e3fa4fcb6"
     },
     {
       "path": "scripts/release-manifest.mjs",
       "category": "script",
       "reason": "proof runner, audit, sanitizer, native build or release tooling",
-      "bytes": 6507,
+      "bytes": 6491,
       "mode": "755",
-      "sha256": "45939b5e5ec75d58863dc19f74baacbf7e27f75afc012df4070bab22859e0263"
+      "sha256": "9def2ae564bb7d0b5f56eee1d9541ef6716e72689d51dfd50fd3ddf03915d817"
     },
     {
       "path": "scripts/sanitize-evidence.mjs",
@@ -1218,6 +1278,22 @@
       "bytes": 29710,
       "mode": "644",
       "sha256": "34d20a2f84a75881363b6fec2da746881af938c149f6dbee7481b7d6d2a5e1d8"
+    },
+    {
+      "path": "src/cli/demo.mjs",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 9027,
+      "mode": "644",
+      "sha256": "6ad3e248ba4e499287d82ae3a056e26fd4c6e53a06097ab4ce90df3ce2498a10"
+    },
+    {
+      "path": "src/cli/kavach-cli.mjs",
+      "category": "source",
+      "reason": "product source",
+      "bytes": 28800,
+      "mode": "644",
+      "sha256": "d97127f5bcb730cfc7c18b8c5c10255f16ddb063a6be5a8262b3877f22a838f9"
     },
     {
       "path": "src/core/action-context.js",
@@ -1844,12 +1920,52 @@
       "sha256": "67a7effae53021246c722f3102bd4a3c2f88e7c59d5316f323b4f8e1f229f161"
     },
     {
+      "path": "test/kavach-cli.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 4971,
+      "mode": "644",
+      "sha256": "7e1893983f7e7d4453ca33f369d61b4b53e4c92e972afc8c0f9308cc34fb8470"
+    },
+    {
       "path": "test/kavach-home.test.js",
       "category": "test",
       "reason": "test suite",
       "bytes": 5283,
       "mode": "644",
       "sha256": "906bc35ece28ab60da70908dcb7900415f80de4ec9668fa9aaf2d4783abe04ac"
+    },
+    {
+      "path": "test/kavach-installed-layout.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 9906,
+      "mode": "644",
+      "sha256": "1b92ce94b47750e29281cfb9421e20bf32539611aa658d55167fecafa3750c50"
+    },
+    {
+      "path": "test/kavach-installer.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 17071,
+      "mode": "644",
+      "sha256": "7261f7944ed62b846622973760f724b32fc29917b187dccce0f47dfc973a7d4c"
+    },
+    {
+      "path": "test/kavach-r3-security.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 28605,
+      "mode": "644",
+      "sha256": "0083e00f2464e157233607a88616e09d438102273c2c0f46bb98f93b2da665b2"
+    },
+    {
+      "path": "test/kavach-release-security.test.js",
+      "category": "test",
+      "reason": "test suite",
+      "bytes": 19118,
+      "mode": "644",
+      "sha256": "298f71ee8faaa0f0308a250efe1fb11af045341770adaf19ec9a0db39b0db342"
     },
     {
       "path": "test/kilo-integration.test.js",
