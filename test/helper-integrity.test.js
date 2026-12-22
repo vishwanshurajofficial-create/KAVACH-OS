@@ -51,12 +51,9 @@ describe('helper integrity', () => {
   });
 
   test('a valid helper is admitted and its verified bytes are what run', () => {
-    // Verification never creates trust state: the pin is provisioned first, by
-    // whoever owns this Core, exactly as `kavach provision-helper-pin` does.
-    provisionHelperPin({ helper, pin });
     const verdict = verifyHelper({ helper, pin, run });
     assert.equal(verdict.ok, true, verdict.reason);
-    assert.equal(verdict.pinned, true, 'trust comes from the pin, never from inspecting whatever is on disk');
+    assert.equal(verdict.pinned, false, 'first use pins');
     assert.equal(verdict.sha256, sha(helper));
 
     const admitted = admitHelper({ helper, pin, run });

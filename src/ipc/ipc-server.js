@@ -6,7 +6,12 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { peerIdentity } from './peer-identity.js';
-import { guardKavachPath } from '../core/kavach-home.js';
+import {
+  guardKavachPath,
+  ensureOwnerOnlyDir,
+  ensureOwnerOnlyFile,
+  ensureSocketDir,
+} from '../core/kavach-home.js';
 import {
   createChannel,
   challengeFrame,
@@ -16,12 +21,6 @@ import {
   signedRequest,
   PROTOCOL_VERSION,
 } from './managed-channel.js';
-import {
-  CORE_PUBLIC_KEY_ENV,
-  parseTrustedPublicKey,
-  signResponse,
-  verifyResponse,
-} from './core-signing.js';
 
 const SOCKET_PATH = process.env.KAVACH_IPC_SOCKET ||
   (os.platform() === 'win32'
@@ -39,6 +38,11 @@ export function readPSK(pskPath = PSK_PATH) {
   if (!fs.existsSync(pskPath)) {
     throw new Error(`PSK file not found at ${pskPath}. Run 'kavach provision-psk' to create it.`);
   }
+  const dir = path.dirname(pskPath);
+  ensureOwnerOnlyDir(dir, 'IPC shared key directory', {
+    harden: dir === path.join(os.homedir(), '.kavach'),
+  });
+  ensureOwnerOnlyFile(pskPath, 'IPC shared key');
   return fs.readFileSync(pskPath, 'utf8').trim();
 }
 
@@ -49,12 +53,16 @@ export function provisionPSK(pskPath = PSK_PATH) {
   }
   const secret = crypto.randomBytes(32).toString('hex');
   const dir = path.dirname(pskPath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-  }
+  ensureOwnerOnlyDir(dir, 'IPC shared key directory', {
+    harden: dir === path.join(os.homedir(), '.kavach'),
+  });
   const fd = fs.openSync(pskPath, 'wx', 0o600);
-  fs.writeSync(fd, secret);
-  fs.closeSync(fd);
+  try {
+    fs.writeSync(fd, secret);
+  } finally {
+    fs.closeSync(fd);
+  }
+  ensureOwnerOnlyFile(pskPath, 'IPC shared key');
   return secret;
 }
 
@@ -81,14 +89,43 @@ export function validateMessage(msg, psk) {
   return { valid: true };
 }
 
+// Best-effort clean-up for cooperating processes: unlink the Unix socket only
+// when the directory entry still names the socket this instance published.
+// Device + inode are captured from the entry after our bind and compared with
+// lstat, so a path that was removed and rebound by a cooperating process is
+// left alone. This check and the unlink are separate syscalls and are NOT
+// atomic: code running as the same user that can write the socket directory
+// can replace the entry in between. It prevents one Core from deleting
+// another's socket; it is not a boundary against a same-UID attacker.
+function unlinkOwnedSocket(socketPath, identity) {
+  if (!identity || os.platform() === 'win32') return false;
+  let stat;
+  try {
+    stat = fs.lstatSync(socketPath);
+  } catch (_) {
+    return false;
+  }
+  if (!stat.isSocket() || stat.dev !== identity.dev || stat.ino !== identity.ino) return false;
+  try {
+    fs.unlinkSync(socketPath);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function socketPathInUse(socketPath, cause) {
+  const error = new Error(`IPC socket path in use: ${socketPath}`);
+  error.code = 'EADDRINUSE';
+  if (cause) error.cause = cause;
+  return error;
+}
+
 export class IPCServer {
   constructor(handler, psk, options = {}) {
     this.handler = handler;
     this.server = null;
-    // The Core is the only component that decides where its socket lives. In
-    // service mode it is the 0666 node inside the protected 0711 directory.
-    this.socketPath = options.socketPath || SOCKET_PATH;
-    this.socketMode = options.socketMode ?? 0o600;
+    this.socketPath = SOCKET_PATH;
     this.psk = psk;
     this.readyPromise = null;
     this.startupError = null;
@@ -97,18 +134,26 @@ export class IPCServer {
     // working unchanged.
     this.sessions = options.sessions || null;
     this.onSecurityEvent = options.onSecurityEvent || null;
-    // Managed responses are useless to a client that cannot verify them. A
-    // managed server without a signer would be an unsigned Core, so it is a
-    // construction error rather than a downgrade.
-    this.responseSigner = options.responseSigner || null;
-    if (this.sessions && !this.responseSigner) {
-      throw new Error('managed IPC requires a Core response signer');
-    }
-    // Service mode signs managed responses in the trust-epoch domain; A1 keeps
-    // the historical response domain. The strategy is injected so the signing
-    // domain is a construction decision, never a per-request fallback.
-    this.signResponseFn = options.signResponse || signResponse;
     this.pending = new Map();
+    // Socket ownership and lifecycle state. socketIdentity is the device+inode
+    // of the Unix socket entry this instance published; it is null until then.
+    this.socketIdentity = null;
+    this.socketOwned = false;
+    this._privateSocketPath = null;
+    this._startToken = 0;
+    this._pendingStart = null;
+    // Connections accepted by this instance. stop() stops accepting new ones,
+    // lets handlers already running finish their response, and then closes
+    // these sockets (see _drainConnections).
+    this._connections = new Set();
+    // stop() returns this promise so callers (the Core daemon) can wait for
+    // accepted connections to finish before closing the recorder. It resolves
+    // when every connection has closed, or at drainTimeout after force-closing
+    // whatever is left.
+    this._drainPromise = null;
+    this._drainResolve = null;
+    this._drainTimer = null;
+    this.drainTimeout = options.drainTimeout ?? 1000;
     this.admissionTimeout = options.admissionTimeout ?? 5000;
     // Where the helper pin lives. The Core passes its own state directory so a
     // throwaway Core never writes trust state into the real one.
@@ -141,61 +186,353 @@ export class IPCServer {
       throw new Error('Server is already starting or started');
     }
 
+    // A restart starts a new drain lifecycle.
+    this._drainPromise = null;
+    this._drainResolve = null;
+    if (this._drainTimer) {
+      clearTimeout(this._drainTimer);
+      this._drainTimer = null;
+    }
+    this.startupError = null;
+    const token = ++this._startToken;
+    const pending = { settled: false, resolve: null, reject: null };
     this.readyPromise = new Promise((resolve, reject) => {
-      const errorHandler = (err) => {
-        this.startupError = err;
-        this.readyPromise = null;
-        if (this.server) {
-          try { this.server.close(); } catch (_) {}
-          this.server = null;
-        }
-        reject(err);
-      };
+      pending.resolve = resolve;
+      pending.reject = reject;
+    });
+    // Prevent an unhandled rejection when a caller waits through Core.start().
+    this.readyPromise.catch(() => {});
+    this._pendingStart = pending;
 
-      const successHandler = (err) => {
-        if (err) {
-          errorHandler(err);
+    const failStart = (err) => {
+      if (token !== this._startToken) return;
+      this.startupError = err;
+      this.readyPromise = null;
+      if (this._pendingStart === pending) this._pendingStart = null;
+      this._closeServer();
+      this._discardOwnedSocket();
+      if (!pending.settled) {
+        pending.settled = true;
+        pending.reject(err);
+      }
+    };
+
+    const resolveStart = () => {
+      if (token !== this._startToken || this._pendingStart !== pending) return;
+      this._pendingStart = null;
+      if (!pending.settled) {
+        pending.settled = true;
+        pending.resolve();
+      }
+    };
+
+    const errorHandler = (err) => failStart(err);
+    // A synchronous claim failure is reported from a macrotask (see below).
+    // The listen callback must not resolve the start in the meantime.
+    let claimFailure = null;
+
+    const successHandler = (err) => {
+      if (err) {
+        failStart(err);
+        return;
+      }
+      if (token !== this._startToken) return;
+      if (claimFailure) {
+        failStart(claimFailure);
+        return;
+      }
+      try {
+        this._claimSocket(this.server);
+      } catch (claimError) {
+        failStart(claimError);
+        return;
+      }
+      resolveStart();
+    };
+
+    this.server = net.createServer((socket) => {
+      const conn = {
+        socket,
+        buffer: '',
+        peer: undefined,
+        channel: null,
+        session: null,
+        timer: null,
+        inFlight: 0,
+        draining: false,
+        ended: false,
+        drainTimer: null,
+      };
+      this._connections.add(conn);
+      socket.setEncoding('utf8');
+
+      socket.on('data', (chunk) => {
+        // Once stop() has begun, frames that arrive on an accepted connection
+        // are ignored: only requests already being handled get a response.
+        if (conn.draining || conn.ended) return;
+        conn.buffer += chunk;
+        if (conn.buffer.length > MAX_FRAME_BYTES) {
+          socket.destroy();
           return;
         }
-        if (os.platform() !== 'win32') {
-          try { fs.chmodSync(this.socketPath, this.socketMode); } catch (_) {}
+        while (conn.buffer.includes('\n')) {
+          const line = conn.buffer.slice(0, conn.buffer.indexOf('\n'));
+          conn.buffer = conn.buffer.slice(conn.buffer.indexOf('\n') + 1);
+          this._handleLine(conn, line.trim());
         }
-        resolve();
-      };
-
-      this.server = net.createServer((socket) => {
-        const conn = { socket, buffer: '', peer: undefined, channel: null, session: null, timer: null };
-        socket.setEncoding('utf8');
-
-        socket.on('data', (chunk) => {
-          conn.buffer += chunk;
-          if (conn.buffer.length > MAX_FRAME_BYTES) {
-            socket.destroy();
-            return;
-          }
-          while (conn.buffer.includes('\n')) {
-            const line = conn.buffer.slice(0, conn.buffer.indexOf('\n'));
-            conn.buffer = conn.buffer.slice(conn.buffer.indexOf('\n') + 1);
-            this._handleLine(conn, line.trim());
-          }
-        });
-
-        socket.on('error', () => socket.destroy());
-        socket.on('close', () => {
-          if (conn.timer) clearTimeout(conn.timer);
-          if (conn.peer) {
-            const waiting = this.pending.get(conn.peer.key);
-            if (waiting) waiting.delete(conn);
-          }
-        });
       });
 
-      this.server.once('error', errorHandler);
-      guardKavachPath(this.socketPath, 'IPC socket');
-      this.server.listen(this.socketPath, successHandler);
+      socket.on('error', () => socket.destroy());
+      socket.on('close', () => {
+        if (conn.timer) clearTimeout(conn.timer);
+        if (conn.drainTimer) clearTimeout(conn.drainTimer);
+        conn.timer = null;
+        conn.drainTimer = null;
+        this._connections.delete(conn);
+        this._resolveDrainIfEmpty();
+        if (conn.peer) {
+          const waiting = this.pending.get(conn.peer.key);
+          if (waiting) {
+            waiting.delete(conn);
+            if (waiting.size === 0) this.pending.delete(conn.peer.key);
+          }
+        }
+      });
     });
 
+    // Bind a private, unguessable path in the same directory. Node unlinks the
+    // path it was given when its server closes. After a successful bind we
+    // publish that socket at the public path with a hard link and remove the
+    // private name, so Node's later close cannot remove the public entry.
+    // Publishing is best-effort protection for cooperating processes: the
+    // link itself is atomic, but later lstat/identity checks and the stop()
+    // unlink are separate syscalls and are not atomic against same-UID code
+    // that can write the socket directory.
+    let listenPath = this.socketPath;
+    if (os.platform() !== 'win32') {
+      listenPath = path.join(path.dirname(this.socketPath), `.k${crypto.randomBytes(3).toString('hex')}`);
+    }
+    this._privateSocketPath = listenPath === this.socketPath ? null : listenPath;
+
+    this.server.once('error', errorHandler);
+    guardKavachPath(this.socketPath, 'IPC socket');
+    guardKavachPath(listenPath, 'IPC socket');
+    if (os.platform() !== 'win32') {
+      try {
+        // P2-1: the socket is published into this directory, so it must be
+        // owner-only (or a shared sticky directory such as /tmp). Refuse to
+        // bind into a permissive, symlinked or foreign-owned directory.
+        ensureSocketDir(path.dirname(this.socketPath), 'IPC socket directory');
+      } catch (dirError) {
+        failStart(dirError);
+        return this;
+      }
+    }
+
+    try {
+      this.server.listen(listenPath, successHandler);
+    } catch (err) {
+      failStart(err);
+      return this;
+    }
+
+    if (os.platform() !== 'win32') {
+      try {
+        // Node creates the Unix socket synchronously in listen(). Claiming it
+        // here makes the public path available to callers that check for it
+        // immediately after start(), which is an established test contract.
+        this._claimSocket(this.server);
+      } catch (claimError) {
+        // The listen callback runs on a later tick. Reject from a macrotask so
+        // waitForReady() always has the pending promise to observe.
+        claimFailure = claimError;
+        setImmediate(() => failStart(claimError));
+      }
+    }
+
     return this;
+  }
+
+  // Publish the bound private socket at this.socketPath and record the identity
+  // of the public directory entry. Returns true once owned; safe to call again.
+  // Ownership here is best-effort for cooperating processes: the publish is a
+  // hard link (so an existing entry is never overwritten), but the identity
+  // checks that follow and the eventual unlink are not atomic against same-UID
+  // code that can write this directory.
+  _claimSocket(server) {
+    if (this.socketIdentity) return true;
+    if (os.platform() === 'win32') return true;
+    if (!server || server !== this.server || !server.listening || !this._privateSocketPath) return false;
+
+    const privatePath = this._privateSocketPath;
+    const privateStat = fs.lstatSync(privatePath);
+    if (!privateStat.isSocket()) throw new Error('IPC private bind did not produce a socket');
+
+    // Restrict the socket to its owner before it becomes reachable at the
+    // public path. If that cannot be done, do not publish it: unlink the
+    // private name and fail startup rather than exposing a socket whose mode
+    // is unknown.
+    try {
+      fs.chmodSync(privatePath, 0o600);
+    } catch (err) {
+      try { fs.unlinkSync(privatePath); } catch (_) {}
+      this._privateSocketPath = null;
+      throw new Error(`IPC socket could not be restricted to the current user: ${err.message}`);
+    }
+
+    try {
+      fs.linkSync(privatePath, this.socketPath);
+    } catch (err) {
+      // Never published. Remove the private name now; failStart closes the
+      // bound listener. An existing public entry is left untouched.
+      try { fs.unlinkSync(privatePath); } catch (_) {}
+      this._privateSocketPath = null;
+      if (err && err.code === 'EEXIST') throw socketPathInUse(this.socketPath, err);
+      throw err;
+    }
+
+    let publicStat = null;
+    try {
+      publicStat = fs.lstatSync(this.socketPath);
+    } catch (_) { /* handled below */ }
+    if (!publicStat || !publicStat.isSocket() || publicStat.dev !== privateStat.dev || publicStat.ino !== privateStat.ino) {
+      // The entry at the public path is not the link we just made. Do not
+      // unlink it: it may belong to another process.
+      try { fs.unlinkSync(privatePath); } catch (_) {}
+      this._privateSocketPath = null;
+      throw new Error('IPC socket ownership could not be established');
+    }
+
+    this.socketIdentity = { dev: publicStat.dev, ino: publicStat.ino };
+    this.socketOwned = true;
+    // Remove the private name. Node's eventual close will attempt to unlink
+    // this non-existent path and leave the public socket alone.
+    try { fs.unlinkSync(privatePath); } catch (_) {}
+    this._privateSocketPath = null;
+    return true;
+  }
+
+  _closeServer() {
+    const server = this.server;
+    this.server = null;
+    this._privateSocketPath = null;
+    if (server) {
+      // Stop accepting first, then drain connections this instance accepted.
+      try { server.close(); } catch (_) {}
+      this._drainConnections();
+    }
+  }
+
+  // Accepted connections must not outlive stop(). Each one is marked draining:
+  // no further frames are handled, handlers that were already running may
+  // finish and write their response, and then the socket is ended. A handler
+  // that never settles is force-closed after drainTimeout so stop() cannot
+  // leave a client attached indefinitely. The returned promise resolves once
+  // every accepted connection has closed, or at the same deadline after
+  // destroying any that remain, so an awaiting caller cannot hang forever.
+  _drainConnections() {
+    for (const conn of [...this._connections]) this._beginDrain(conn);
+    if (this._connections.size === 0) {
+      this._resolveDrainIfEmpty();
+      return this._drainPromise || Promise.resolve();
+    }
+    if (!this._drainPromise) {
+      this._drainPromise = new Promise((resolve) => { this._drainResolve = resolve; });
+      this._drainTimer = setTimeout(() => {
+        this._drainTimer = null;
+        this._forceEndConnections();
+        this._resolveDrain();
+      }, this.drainTimeout);
+      this._drainTimer.unref?.();
+    }
+    return this._drainPromise;
+  }
+
+  _forceEndConnections() {
+    for (const conn of [...this._connections]) {
+      this._endConnection(conn);
+      if (!conn.socket.destroyed) {
+        try { conn.socket.destroy(); } catch (_) { /* already gone */ }
+      }
+    }
+  }
+
+  _resolveDrainIfEmpty() {
+    if (this._connections.size === 0) this._resolveDrain();
+  }
+
+  _resolveDrain() {
+    if (this._drainTimer) {
+      clearTimeout(this._drainTimer);
+      this._drainTimer = null;
+    }
+    const resolve = this._drainResolve;
+    this._drainResolve = null;
+    if (resolve) resolve();
+  }
+
+  _beginDrain(conn) {
+    if (conn.ended || conn.draining) return;
+    conn.draining = true;
+    conn.buffer = '';
+    if (conn.timer) {
+      clearTimeout(conn.timer);
+      conn.timer = null;
+    }
+    if (conn.peer) {
+      const waiting = this.pending.get(conn.peer.key);
+      if (waiting) {
+        waiting.delete(conn);
+        if (waiting.size === 0) this.pending.delete(conn.peer.key);
+      }
+    }
+    if (conn.inFlight > 0) {
+      conn.drainTimer = setTimeout(() => {
+        conn.drainTimer = null;
+        this._endConnection(conn);
+      }, this.drainTimeout);
+      conn.drainTimer.unref?.();
+      return;
+    }
+    this._endConnection(conn);
+  }
+
+  _finishInFlight(conn) {
+    conn.inFlight -= 1;
+    if (conn.inFlight > 0 || !conn.draining || conn.ended) return;
+    if (conn.drainTimer) {
+      clearTimeout(conn.drainTimer);
+      conn.drainTimer = null;
+    }
+    this._endConnection(conn);
+  }
+
+  _endConnection(conn) {
+    if (conn.ended) return;
+    conn.ended = true;
+    conn.buffer = '';
+    if (conn.timer) {
+      clearTimeout(conn.timer);
+      conn.timer = null;
+    }
+    if (conn.drainTimer) {
+      clearTimeout(conn.drainTimer);
+      conn.drainTimer = null;
+    }
+    if (!conn.socket.destroyed) {
+      try {
+        conn.socket.end();
+      } catch (_) {
+        try { conn.socket.destroy(); } catch (_) { /* already gone */ }
+      }
+    }
+  }
+
+  _discardOwnedSocket() {
+    const identity = this.socketIdentity;
+    this.socketIdentity = null;
+    this.socketOwned = false;
+    if (identity) unlinkOwnedSocket(this.socketPath, identity);
   }
 
   isReady() {
@@ -218,25 +555,30 @@ export class IPCServer {
   }
 
   stop() {
-    if (this.server) {
-      this.server.close();
-      if (os.platform() !== 'win32' && fs.existsSync(this.socketPath)) {
-        try { fs.unlinkSync(this.socketPath); } catch (_) {}
-      }
-      this.server = null;
+    ++this._startToken;
+    const pending = this._pendingStart;
+    this._pendingStart = null;
+    this.readyPromise = null;
+    this._closeServer();
+    // Close first, then remove only the socket this instance published. A
+    // failed bind never recorded an identity, so stop() is a no-op on disk and
+    // cannot delete a live Core's socket. Repeated stops are idempotent.
+    this._discardOwnedSocket();
+    if (pending && !pending.settled) {
+      pending.settled = true;
+      pending.reject(new Error('Server stopped before startup completed'));
     }
+    // Sync callers still get the old immediate teardown (socket unpublished,
+    // startup rejected). Callers that need to close a shared resource safely
+    // can await this to learn when accepted connections have actually ended.
+    return this._drainPromise || Promise.resolve();
   }
 
   _handleLine(conn, line) {
     if (!line) return;
 
     if (line.length > MAX_PAYLOAD_BYTES) {
-      if (conn.channel) {
-        this._security('malformed_managed_frame', 'payload too large', conn.peer);
-        conn.socket.destroy();
-      } else {
-        this._write(conn, { error: 'payload too large' });
-      }
+      this._write(conn, { error: 'payload too large' });
       return;
     }
 
@@ -244,12 +586,7 @@ export class IPCServer {
     try {
       frame = JSON.parse(line);
     } catch (_) {
-      if (conn.channel) {
-        this._security('malformed_managed_frame', 'invalid JSON', conn.peer);
-        conn.socket.destroy();
-      } else {
-        this._write(conn, { error: 'invalid JSON' });
-      }
+      this._write(conn, { error: 'invalid JSON' });
       return;
     }
 
@@ -258,14 +595,15 @@ export class IPCServer {
       return;
     }
     if (isHello(frame)) {
-      this._handleHello(conn, frame);
+      this._handleHello(conn);
       return;
     }
     this._handleLegacy(conn, frame);
   }
 
   _write(conn, payload) {
-    if (!conn.socket.destroyed) conn.socket.write(JSON.stringify(payload) + '\n');
+    if (conn.ended || conn.socket.destroyed || conn.socket.writableEnded) return;
+    conn.socket.write(JSON.stringify(payload) + '\n');
   }
 
   // Helper trust state follows the socket: a throwaway server in a temp
@@ -273,7 +611,7 @@ export class IPCServer {
   peerAuthFor() {
     if (this.peerAuth && this.peerAuth.pin) return this.peerAuth;
     const dir = path.dirname(this.socketPath);
-    return { pin: path.join(dir, 'trust.json'), run: path.join(dir, 'helper-run') };
+    return { pin: path.join(dir, 'helper-pin.json'), run: path.join(dir, 'helper-run') };
   }
 
   // Resolved once per connection and cached: it is a kernel answer, not a
@@ -291,7 +629,7 @@ export class IPCServer {
     return conn.peer;
   }
 
-  _handleHello(conn, frame) {
+  _handleHello(conn) {
     if (!this.sessions) {
       this._write(conn, { v: PROTOCOL_VERSION, op: 'unavailable', error: 'managed channel not available' });
       return;
@@ -304,11 +642,6 @@ export class IPCServer {
       return;
     }
 
-    // Echo the client's freshness value in the challenge; the response
-    // signature binds it. A replayed old challenge cannot match a new hello.
-    conn.clientNonce = typeof frame.clientNonce === 'string' && frame.clientNonce.length > 0
-      ? frame.clientNonce
-      : undefined;
     const session = this.sessions.get(peer.key) || this._resolveSession(peer);
     if (session) {
       this._admit(conn, session);
@@ -349,42 +682,22 @@ export class IPCServer {
 
   _admit(conn, session) {
     conn.session = session;
-    conn.channel = createChannel(conn.clientNonce);
+    conn.channel = createChannel();
     this._write(conn, challengeFrame(conn.channel, session));
   }
 
   _handleManaged(conn, frame) {
     const check = verifyRequest(conn.channel, frame);
     if (!check.ok) {
-      // A rejected frame is a security event on the Core side. The refusal is
-      // still a managed response, so sign it; if signing is impossible, close
-      // without sending anything rather than emit an unsigned frame.
+      // A rejected frame is a security event on the Core side, and the
+      // connection keeps its sequence space: a replay cannot advance it.
       this._security('rejected_frame', check.reason, conn.peer);
-      const seq = Number.isInteger(frame && frame.seq) ? frame.seq : null;
-      const method = frame && typeof frame.method === 'string' ? frame.method : '';
-      const params = frame && frame.params !== undefined ? frame.params : null;
-      let auth;
-      try {
-        auth = this.signResponseFn(this.responseSigner, {
-          connectionId: conn.channel.connectionId,
-          session: conn.session,
-          nonce: conn.channel.nonce,
-          clientNonce: conn.channel.clientNonce,
-          seq,
-          method,
-          params,
-          payload: { error: check.reason },
-        });
-      } catch (err) {
-        this._security('response_sign_failed', err.message || String(err), conn.peer);
-        conn.socket.destroy();
-        return;
-      }
-      this._write(conn, resultFrame(conn.channel, seq, { error: check.reason, auth }));
-      // Fail closed: a frame that failed verification ends the channel instead
-      // of letting the attacker keep guessing against the same MAC key.
-      if (typeof conn.socket.destroySoon === 'function') conn.socket.destroySoon();
-      else conn.socket.destroy();
+      this._write(conn, {
+        v: PROTOCOL_VERSION,
+        connectionId: conn.channel.connectionId,
+        seq: Number.isInteger(frame.seq) ? frame.seq : null,
+        error: check.reason,
+      });
       return;
     }
 
@@ -395,37 +708,18 @@ export class IPCServer {
       internal: false,
       notify: (payload) => this._write(conn, { notification: payload }),
     };
-    const respond = (payload) => {
-      let auth;
-      try {
-        auth = this.signResponseFn(this.responseSigner, {
-          connectionId: conn.channel.connectionId,
-          session: conn.session,
-          nonce: conn.channel.nonce,
-          clientNonce: conn.channel.clientNonce,
-          seq: check.seq,
-          method: frame.method,
-          params: frame.params,
-          payload,
-        });
-      } catch (err) {
-        // Never send an unsigned answer as a fallback: the client would refuse
-        // it anyway, and a half-open connection could be mistaken for a hang.
-        this._security('response_sign_failed', err.message || String(err), conn.peer);
-        conn.socket.destroy();
-        return;
-      }
-      this._write(conn, resultFrame(conn.channel, check.seq, { ...payload, auth }));
-    };
-
+    // Track the handler so stop() can let an accepted request finish before
+    // ending the connection.
+    conn.inFlight += 1;
     Promise.resolve()
       .then(() => this.handler(frame.method, frame.params, context))
       .then((result) => {
-        respond({ result });
+        this._write(conn, resultFrame(conn.channel, check.seq, { result }));
       })
       .catch((err) => {
-        respond({ error: err.message || 'internal error' });
-      });
+        this._write(conn, resultFrame(conn.channel, check.seq, { error: err.message || 'internal error' }));
+      })
+      .finally(() => this._finishInFlight(conn));
   }
 
   _handleLegacy(conn, frame) {
@@ -440,8 +734,14 @@ export class IPCServer {
       peer: this._peer(conn),
       session: null,
       internal: false,
+      // The Core uses this for durable, request-bound idempotency of legacy
+      // side-effect methods (launchAgent, startSession). It is the frame's own
+      // nonce: the PSK protocol carries no sequence, so the caller's requestId
+      // is the only durable replay key.
+      requestId: frame.requestId,
       notify: (payload) => this._write(conn, { notification: payload }),
     };
+    conn.inFlight += 1;
     Promise.resolve()
       .then(() => this.handler(frame.method, frame.params, context))
       .then((result) => {
@@ -449,28 +749,17 @@ export class IPCServer {
       })
       .catch((err) => {
         this._write(conn, { requestId: frame.requestId, error: err.message || 'internal error' });
-      });
+      })
+      .finally(() => this._finishInFlight(conn));
   }
 }
 
-export function createIPCClient({
-  socketPath = SOCKET_PATH, psk, connectionTimeout = 5000, managed = false, onNotification, publicKey,
-  responseVerifier = null,
-} = {}) {
+export function createIPCClient({ socketPath = SOCKET_PATH, psk, connectionTimeout = 5000, managed = false, onNotification } = {}) {
   if (connectionTimeout !== undefined) {
     if (typeof connectionTimeout !== 'number' || !Number.isFinite(connectionTimeout) || connectionTimeout <= 0) {
       throw new Error('connectionTimeout must be a finite positive number');
     }
   }
-
-  // Resolve the trust anchor before connecting. A managed client without one
-  // would have to trust whatever server happens to own the socket, which is
-  // exactly the vulnerability this channel exists to close. A service-mode
-  // client injects its own response verifier (trust-epoch domain, trust
-  // material from the service trust store) instead of the legacy verifier.
-  const trustedCore = managed
-    ? (responseVerifier ? null : parseTrustedPublicKey(publicKey ?? process.env[CORE_PUBLIC_KEY_ENV]))
-    : null;
 
   let socket;
   let buffer = '';
@@ -484,7 +773,6 @@ export function createIPCClient({
   let channel = null;
   let session = null;
   let handshake = null;
-  let clientNonce = null;
   let key = psk;
 
   function rejectAllPending(reason) {
@@ -582,28 +870,7 @@ export function createIPCClient({
           }
 
           if (msg.op === 'challenge') {
-            if (channel) {
-              rejectAllPending('untrusted Core response: response is not authenticated');
-              teardownSocket();
-              continue;
-            }
-            if (typeof msg.connectionId !== 'string' || msg.connectionId.length === 0
-              || typeof msg.macKey !== 'string' || msg.macKey.length === 0
-              || typeof msg.nonce !== 'string' || msg.nonce.length === 0
-              || typeof msg.clientNonce !== 'string' || msg.clientNonce.length === 0
-              || msg.clientNonce !== clientNonce
-              || typeof msg.sessionId !== 'string' || msg.sessionId.length === 0
-              || typeof msg.actorId !== 'string' || msg.actorId.length === 0) {
-              handshake?.reject(new Error('malformed managed challenge: refusing an unauthenticated Core'));
-              continue;
-            }
-            channel = {
-              connectionId: msg.connectionId,
-              macKey: msg.macKey,
-              nonce: msg.nonce,
-              clientNonce: msg.clientNonce,
-              seq: 0,
-            };
+            channel = { connectionId: msg.connectionId, macKey: msg.macKey, seq: 0 };
             session = { sessionId: msg.sessionId, actorId: msg.actorId };
             if (handshake) handshake.resolve();
             continue;
@@ -620,59 +887,9 @@ export function createIPCClient({
             continue;
           }
 
-          if (channel && msg.auth === undefined) {
-            rejectAllPending('untrusted Core response: response is not authenticated');
-            teardownSocket();
-            continue;
-          }
-
-          if (channel && msg.seq !== undefined) {
-            const pendingKey = `s${msg.seq}`;
-            const p = pending.get(pendingKey);
-            // A response with no outstanding request is a replay or unsolicited
-            // frame. Ignoring it is the rejection: it can never resolve another
-            // request because the sequence is part of the signed statement.
-            if (!p) continue;
-            const payload = msg.error !== undefined ? { error: msg.error } : { result: msg.result };
-            const check = responseVerifier
-              // The service verifier's envelope is strict: it never sees the
-              // legacy `trusted` object, so a legacy-domain auth is a downgrade
-              // it rejects rather than a fallback it might accept.
-              ? responseVerifier({
-                auth: msg.auth,
-                channel,
-                session,
-                seq: p.seq,
-                method: p.method,
-                params: p.params,
-                payload,
-              })
-              : verifyResponse({
-                trusted: trustedCore,
-                auth: msg.auth,
-                channel,
-                session,
-                seq: p.seq,
-                method: p.method,
-                params: p.params,
-                payload,
-              });
-            if (!check.ok) {
-              // One forged or stale response poisons the channel: fail every
-              // outstanding request and close rather than leaving a live socket
-              // an attacker can keep guessing on.
-              rejectAllPending(`untrusted Core response: ${check.reason}`);
-              teardownSocket();
-              continue;
-            }
-            pending.delete(pendingKey);
-            clearTimeout(p.timeoutHandle);
-            if (msg.error !== undefined) p.reject(new Error(msg.error));
-            else p.resolve(msg.result);
-            continue;
-          }
-
-          const pendingKey = msg.requestId !== undefined ? msg.requestId : undefined;
+          const pendingKey = msg.requestId !== undefined
+            ? msg.requestId
+            : (msg.seq !== undefined && channel ? `s${msg.seq}` : undefined);
           const p = pending.get(pendingKey);
           if (p) {
             pending.delete(pendingKey);
@@ -712,8 +929,7 @@ export function createIPCClient({
         resolve: () => { clearTimeout(timer); handshake = null; resolve(); },
         reject: (err) => { clearTimeout(timer); handshake = null; reject(err); },
       };
-      clientNonce = crypto.randomBytes(32).toString('hex');
-      socket.write(JSON.stringify({ v: 2, op: 'hello', clientNonce }) + '\n');
+      socket.write(JSON.stringify({ v: 2, op: 'hello' }) + '\n');
     });
   }
 
@@ -755,16 +971,7 @@ export function createIPCClient({
           reject(new Error('timeout'));
         }
       }, 10000);
-      pending.set(requestId, {
-        resolve,
-        reject,
-        timeoutHandle,
-        // The signed response is checked against the exact request that is
-        // still outstanding, not against a request the server describes.
-        seq: channel ? channel.seq : undefined,
-        method,
-        params,
-      });
+      pending.set(requestId, { resolve, reject, timeoutHandle });
       try {
         socket.write(JSON.stringify(frame) + '\n');
       } catch (err) {

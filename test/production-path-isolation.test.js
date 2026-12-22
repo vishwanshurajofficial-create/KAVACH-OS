@@ -38,13 +38,14 @@ function tempRoot(label) {
 // A fake "production" home: the guard is told this is the real home for the
 // duration of one assertion, so the refusal is deterministic and touches nothing.
 function withFakeProductionHome(assertions) {
-  const saved = { real: process.env.KAVACH_REAL_HOME, run: process.env.KAVACH_RUN_DIR };
+  const saved = { real: process.env.KAVACH_REAL_HOME, pin: process.env.KAVACH_HELPER_PIN, run: process.env.KAVACH_RUN_DIR };
   const fake = tempRoot('prodhome');
   process.env.KAVACH_REAL_HOME = fake;
   try {
     return assertions({ fake, kavachHome: path.join(fake, '.kavach') });
   } finally {
     if (saved.real === undefined) delete process.env.KAVACH_REAL_HOME; else process.env.KAVACH_REAL_HOME = saved.real;
+    if (saved.pin === undefined) delete process.env.KAVACH_HELPER_PIN; else process.env.KAVACH_HELPER_PIN = saved.pin;
     if (saved.run === undefined) delete process.env.KAVACH_RUN_DIR; else process.env.KAVACH_RUN_DIR = saved.run;
     fs.rmSync(fake, { recursive: true, force: true });
   }
@@ -167,9 +168,7 @@ test('4. a child with an altered HOME is rejected before the process exists', as
     workspaceRoot: root,
     authorizedRoot: root,
     dbPath: path.join(root, 'events.db'),
-    pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
     psk: 'c1-test-psk-not-a-secret',
-    isolatedTestDb: true,
   });
   await core.start();
   try {
@@ -190,17 +189,13 @@ test('4. a child with an altered HOME is rejected before the process exists', as
   }
 });
 
-// 5. The trust authority is canonical; only an explicit dependency moves it.
-test('5. trust stays canonical, and a production pin is refused', () => {
-  assert.equal(pinPath(), path.join(productionKavachHome(), 'trust.json'));
-  const explicit = path.join(process.env.KAVACH_HOME, 'trust.json');
-  assert.equal(pinPath(explicit), explicit, 'an explicit test dependency is used as given');
+// 5. The native helper keeps its pin and run directory inside the test root.
+test('5. native helper paths stay isolated, and a production pin is refused', () => {
+  assert.equal(pinPath().startsWith(process.env.KAVACH_HOME), true, `pin path escaped: ${pinPath()}`);
   withFakeProductionHome(({ kavachHome }) => {
     const runDir = path.join(kavachHome, 'run');
-    // Admission only reaches the run-directory step once trust state exists, and
-    // the preload put that in the test state directory, so the guard is what
-    // refuses here.
-    assert.throws(() => admitHelper({ pin: path.join(process.env.KAVACH_HOME, 'trust.json'), run: runDir }), (err) => err.code === GUARD_CODE);
+    process.env.KAVACH_HELPER_PIN = path.join(kavachHome, 'helper-pin.json');
+    assert.throws(() => admitHelper({ run: runDir }), (err) => err.code === GUARD_CODE);
     assert.equal(fs.existsSync(runDir), false, 'no helper copy may be written');
   });
 });

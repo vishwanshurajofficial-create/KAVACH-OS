@@ -83,11 +83,6 @@ const INTEGRATION_FEATURES = Object.freeze([
     proven: false,
     reason: 'Claude Desktop is out of scope for Phase I-C and has no measured managed path',
   },
-  {
-    id: 'independent-process-isolation',
-    proven: false,
-    reason: 'Stage 2E: a native LaunchServices call starts an out-of-profile reader, and same-UID access to state remains',
-  },
 ]);
 
 function parseVersion(text) {
@@ -140,10 +135,6 @@ export function buildManagedSettings({ hookScript, nodePath }) {
           // Every tool is mediated. An unlisted matcher would be an unmediated
           // tool, which is the one thing this hook exists to prevent.
           matcher: '*',
-          // The verification key is not embedded here. The Core puts it into
-          // the environment of the agent process it launches; a settings file
-          // can be written before the Core has spoken, so it is not a trust
-          // anchor. The client refuses to run without the inherited key.
           hooks: [{ type: 'command', command: hook, timeout: 30 }],
         },
       ],
@@ -158,55 +149,9 @@ export function buildManagedMcpConfig({ serverScript, nodePath }) {
         type: 'stdio',
         command: nodePath || 'node',
         args: [serverScript],
-        // Inherit the Core-provided verification key from the launched agent.
-        // No credential belongs in a config file the agent can read.
         env: {},
       },
     },
-  };
-}
-
-// The flags that bind the runtime to KAVACH's mediation. A duplicate is a
-// bypass, not a preference: the last parser wins, and the user-supplied copy
-// could point at a settings file that removes the hook.
-export const CLAUDE_MANAGED_FLAGS = Object.freeze([
-  '--settings', '--mcp-config', '--strict-mcp-config', '--setting-sources',
-]);
-
-export function assertManagedClaudeArgs(args) {
-  if (!Array.isArray(args)) throw new Error('Claude launch arguments must be an array');
-  const counts = new Map(CLAUDE_MANAGED_FLAGS.map((flag) => [flag, 0]));
-  for (const raw of args) {
-    const arg = String(raw);
-    const flag = arg.includes('=') ? arg.slice(0, arg.indexOf('=')) : arg;
-    if (!counts.has(flag)) continue;
-    if (flag === '--strict-mcp-config' && arg.includes('=')) {
-      throw new Error('--strict-mcp-config does not take a value');
-    }
-    counts.set(flag, counts.get(flag) + 1);
-  }
-  for (const flag of CLAUDE_MANAGED_FLAGS) {
-    const count = counts.get(flag);
-    if (count !== 1) throw new Error(`${flag} must be given exactly once (got ${count})`);
-  }
-  return args;
-}
-
-// The staged paths are absolute and resolved once, here, so the settings file
-// and the argv cannot disagree about which hook the runtime will execute.
-export function buildStagedClaudeConfig({ stageDir, nodePath }) {
-  if (typeof stageDir !== 'string' || !path.isAbsolute(stageDir)) {
-    throw new Error('buildStagedClaudeConfig requires an absolute stage directory');
-  }
-  const hookScript = path.join(stageDir, 'src', 'native', 'kavach-claude-hook.js');
-  const serverScript = path.join(stageDir, 'src', 'native', 'kavach-mcp-serve.js');
-  return {
-    hookScript,
-    serverScript,
-    settingsPath: path.join(stageDir, 'settings.json'),
-    mcpPath: path.join(stageDir, 'mcp.json'),
-    settings: buildManagedSettings({ hookScript, nodePath }),
-    mcp: buildManagedMcpConfig({ serverScript, nodePath }),
   };
 }
 

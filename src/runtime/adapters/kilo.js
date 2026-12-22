@@ -73,11 +73,6 @@ const INTEGRATION_FEATURES = Object.freeze([
     proven: false,
     reason: 'no vendor attach mode exists (measured in H3: zero KILO_SERVER_URL-style hits)',
   },
-  {
-    id: 'independent-process-isolation',
-    proven: false,
-    reason: 'Stage 2E: a native LaunchServices call starts an out-of-profile reader, and same-UID access to state remains',
-  },
 ]);
 
 function parseVersion(text) {

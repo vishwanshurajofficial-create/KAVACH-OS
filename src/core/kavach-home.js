@@ -66,6 +66,136 @@ export function productionKavachHome() {
   return path.join(home, '.kavach');
 }
 
+// P2-1: state directories and files are owner-only. These checks are
+// cooperative hardening, not an atomic boundary: a same-UID process can still
+// swap a path between the lstat/chmod and the later open, link or unlink. They
+// stop permissive modes, symlinks and another user's entries from being adopted.
+function statePermissionError(message) {
+  const error = new Error(message);
+  error.code = 'KAVACH_STATE_PERMISSIONS';
+  return error;
+}
+
+function currentUid() {
+  return typeof process.getuid === 'function' ? process.getuid() : null;
+}
+
+function assertOwnedEntry(entry, target, what, kind) {
+  if (entry.isSymbolicLink()) {
+    throw statePermissionError(`${what} must not be a symbolic link: ${target}`);
+  }
+  if (kind === 'dir' ? !entry.isDirectory() : !entry.isFile()) {
+    throw statePermissionError(`${what} must be a ${kind === 'dir' ? 'directory' : 'regular file'}: ${target}`);
+  }
+  const uid = currentUid();
+  if (uid !== null && entry.uid !== uid) {
+    throw statePermissionError(`${what} is not owned by the current user: ${target}`);
+  }
+}
+
+// Validate (and optionally tighten, for the product's own ~/.kavach) a
+// directory that holds state. `harden` only tightens a directory the current
+// user owns; a custom path with group/other access is refused rather than
+// silently chmodded. Missing directories are created 0700.
+export function ensureOwnerOnlyDir(dir, what = 'KAVACH state directory', { harden = false } = {}) {
+  if (typeof dir !== 'string' || dir.length === 0) {
+    throw statePermissionError(`${what} path is empty`);
+  }
+  guardKavachPath(dir, what);
+  let entry = null;
+  try {
+    entry = fs.lstatSync(dir);
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  if (!entry) {
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    entry = fs.lstatSync(dir);
+  }
+  assertOwnedEntry(entry, dir, what, 'dir');
+  if ((entry.mode & 0o7777) !== 0o700) {
+    if (!harden) {
+      throw statePermissionError(`${what} must be owner-only (mode 0700): ${dir}`);
+    }
+    fs.chmodSync(dir, 0o700);
+    entry = fs.lstatSync(dir);
+    assertOwnedEntry(entry, dir, what, 'dir');
+    if ((entry.mode & 0o7777) !== 0o700) {
+      throw statePermissionError(`${what} could not be restricted to mode 0700: ${dir}`);
+    }
+  }
+  return entry;
+}
+
+// Validate an existing state file and force it to 0600. A missing file is not
+// an error here (the caller may be about to create it); a symlink, a
+// non-regular file or another owner's file is refused.
+export function ensureOwnerOnlyFile(file, what = 'KAVACH state file') {
+  if (typeof file !== 'string' || file.length === 0) {
+    throw statePermissionError(`${what} path is empty`);
+  }
+  guardKavachPath(file, what);
+  let entry;
+  try {
+    entry = fs.lstatSync(file);
+  } catch (err) {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  }
+  assertOwnedEntry(entry, file, what, 'file');
+  if ((entry.mode & 0o7777) !== 0o600) {
+    fs.chmodSync(file, 0o600);
+    entry = fs.lstatSync(file);
+    assertOwnedEntry(entry, file, what, 'file');
+    if ((entry.mode & 0o7777) !== 0o600) {
+      throw statePermissionError(`${what} could not be restricted to mode 0600: ${file}`);
+    }
+  }
+  return entry;
+}
+
+// A socket directory must be owned by the current user and 0700, or be a
+// shared sticky directory such as /tmp. A shared non-sticky directory or a
+// directory owned by someone else is refused. A final-component symlink is
+// resolved and its target validated (macOS /tmp is a symlink to /private/tmp);
+// unsafe targets are refused. On /tmp the sticky bit stops another user from
+// replacing our entry and the socket itself is 0600; same-UID path replacement
+// remains possible there.
+export function ensureSocketDir(dir, what = 'IPC socket directory') {
+  if (typeof dir !== 'string' || dir.length === 0) {
+    throw statePermissionError(`${what} path is empty`);
+  }
+  guardKavachPath(dir, what);
+  let entry = null;
+  try {
+    entry = fs.lstatSync(dir);
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  if (!entry) {
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    entry = fs.lstatSync(dir);
+  }
+  let target = dir;
+  if (entry.isSymbolicLink()) {
+    try {
+      target = fs.realpathSync(dir);
+      entry = fs.lstatSync(target);
+    } catch (_) {
+      throw statePermissionError(`${what} is an unresolvable symbolic link: ${dir}`);
+    }
+  }
+  if (!entry.isDirectory()) {
+    throw statePermissionError(`${what} must be a directory: ${dir}`);
+  }
+  const uid = currentUid();
+  if (uid !== null && entry.uid === uid) {
+    return ensureOwnerOnlyDir(target, what);
+  }
+  if ((entry.mode & 0o1002) === 0o1002) return entry;
+  throw statePermissionError(`${what} must be owned by the current user or be a shared sticky directory: ${dir}`);
+}
+
 // Test context is detected structurally where possible. NODE_TEST_CONTEXT is set
 // by node's own test runner, not by us; KAVACH_TEST_ISOLATION is set by the test
 // preload. Neither is used as proof of anything - they only decide whether the

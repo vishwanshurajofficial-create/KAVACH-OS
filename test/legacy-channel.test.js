@@ -16,6 +16,12 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { KavachCore } from '../src/core/kavach-core.js';
 
+// The pinned-helper store is machine state: keep it in a temp path so a test
+// never writes to the real ~/.kavach.
+if (!process.env.KAVACH_HELPER_PIN) {
+  process.env.KAVACH_HELPER_PIN = path.join(os.tmpdir(), `kavach-helper-pin-${process.pid}.json`);
+  process.env.KAVACH_RUN_DIR = path.join(os.tmpdir(), `kavach-helper-run-${process.pid}`);
+}
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/raw-legacy-client.mjs', import.meta.url));
 const PSK = 'legacy-channel-synthetic-psk';
@@ -33,8 +39,6 @@ describe('legacy channel containment', () => {
     core = new KavachCore({
       workspaceRoot: dir,
       dbPath: path.join(dir, 'events.db'),
-      pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
-      isolatedTestDb: true,
       psk: PSK,
       authorizedRoot: dir,
       admissionTimeout: 300,

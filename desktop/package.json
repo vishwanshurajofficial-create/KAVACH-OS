@@ -1,0 +1,29 @@
+{
+  "name": "kavach-command-centre",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "KAVACH Security Command Centre — local desktop console over the KAVACH CLI and Core IPC channel",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "bridge": "node bridge/server.mjs",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "seed": "node scripts/seed-demo.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.2.6",
+    "@fontsource-variable/jetbrains-mono": "^5.2.6",
+    "lucide-react": "^0.545.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12"
+  }
+}

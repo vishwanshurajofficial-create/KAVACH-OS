@@ -9,10 +9,9 @@
 //     is a denial, never an implicit allow.
 import { createIPCClient, readPSK, SOCKET_PATH } from '../../ipc/ipc-server.js';
 import { ReadBroker, CAPABILITY_FS_READ } from '../../core/read-broker.js';
-// The official plugin-tool contract, by its published specifier. At runtime Kilo
-// is the plugin host and provides @kilocode/plugin; for this repository's own
-// tests it is a devDependency pinned to the version the measured runtime ships.
-// It is never resolved from a copied node_modules or a vendored binary.
+// Declared dependency (package.json): resolved from the project's node_modules.
+// The previous relative import reached into Kilo's .kilo/node_modules, which is
+// not present in a clean clone and made the root test suite fail there.
 import { tool } from '@kilocode/plugin/tool';
 import crypto from 'node:crypto';
 
@@ -36,6 +35,17 @@ export default async function createKavachPlugin(input, options = {}) {
   let pluginLoadedSent = false;
   let broker = null;
 
+  // The psK authenticates a key, not a process, so it is only used on the
+  // unmanaged channel, where it still authorises telemetry and policy
+  // evaluation. Protected reads are managed-only (Phase G1). An explicit
+  // options.psk wins so an embedding process can supply a key without writing
+  // a key file; otherwise the provisioned key is read. Managed mode never
+  // calls this: it authenticates from the kernel peer identity instead.
+  function resolvePsk() {
+    if (typeof options.psk === 'string' && options.psk.length > 0) return options.psk;
+    return readPSK();
+  }
+
   // Single in-flight connection attempt shared by concurrent callers. Never
   // throws: callers decide whether a missing Core is fatal.
   function connectOnce() {
@@ -45,11 +55,12 @@ export default async function createKavachPlugin(input, options = {}) {
     connectPromise = (async () => {
       try {
         // Managed first: the kernel-verified peer identity authenticates this
-        // connection, so the psK is never read. The provider is a fallback for
-        // an unmanaged Core, and fails closed under the sandbox.
+        // connection, so the psK is never read. The unmanaged channel supplies
+        // the key instead; if it cannot be read, the attempt fails closed.
         const client = createIPCClient({
           socketPath: ipcSocket || undefined,
           managed: useManaged,
+          psk: useManaged ? undefined : resolvePsk(),
         });
         await client.connect();
         ipcClient = client;
@@ -226,41 +237,36 @@ export default async function createKavachPlugin(input, options = {}) {
         path: tool.schema.string().describe('Path to read, relative to the project root'),
       },
       async execute(args, context) {
-        if (!broker) {
-          broker = new ReadBroker({
-            // Named explicitly: the broker refuses to guess a socket, so the
-            // plugin resolves the same default the IPC client would have used.
-            socketPath: ipcSocket || SOCKET_PATH,
-            // Managed: no psK is read or sent. If the Core offers only the psK
-            // protocol the provider supplies one; if it cannot be read, the
-            // read fails closed.
-            managed: useManaged,
-            // Legacy mode authenticates with the psK; managed mode never reads
-            // it. Without this the legacy broker cannot be constructed at all,
-            // which is a crash rather than the denial the Core means to give.
-            psk: useManaged ? undefined : readPSK(),
-            // Phase I-B: in managed mode the read is expressed once, as a
-            // Runtime Contract v1 capability request. The Core then owns
-            // containment, policy, the openat read and the evidence in one call
-            // instead of two rounds that could disagree. Nothing about the
-            // decision changes: ALLOW still has to carry the bytes, and every
-            // other shape is a denial with no content.
-            contract: useManaged,
-            authorizedRoot: options.authorizedRoot || context.directory || input.directory,
-            sessionId: context.sessionID || input.directory,
-            actorId: project.id || 'unknown',
-            connectionTimeout: 5000,
-          });
-        }
         try {
+          if (!broker) {
+            broker = new ReadBroker({
+              // Named explicitly: the broker refuses to guess a socket, so the
+              // plugin resolves the same default the IPC client would have used.
+              socketPath: ipcSocket || SOCKET_PATH,
+              // Managed: no psK is read or sent, and the read is expressed once
+              // as a Runtime Contract v1 capability request. The Core then owns
+              // containment, policy, the openat read and the evidence in one
+              // call instead of two rounds that could disagree. Unmanaged: the
+              // psK channel, where a protected read is refused by the Core
+              // (Phase G1), so an unmanaged tool call fails closed rather than
+              // reaching content. A missing key also fails closed here.
+              managed: useManaged,
+              psk: useManaged ? undefined : resolvePsk(),
+              contract: useManaged,
+              authorizedRoot: options.authorizedRoot || context.directory || input.directory,
+              sessionId: context.sessionID || input.directory,
+              actorId: project.id || 'unknown',
+              connectionTimeout: 5000,
+            });
+          }
           const result = await broker.read({
             capability: CAPABILITY_FS_READ,
             resource: { type: 'path', value: args.path },
           });
           return { title: result.path, output: result.content };
         } catch (err) {
-          // Denial, unavailable Core, and malformed decisions all land here and
-          // none of them carry content.
+          // Denial, unavailable Core, a missing key, and malformed decisions all
+          // land here and none of them carry content.
           throw new Error('KAVACH_FS_READ_DENIED: ' + (err && err.message ? err.message : 'denied'));
         }
       },

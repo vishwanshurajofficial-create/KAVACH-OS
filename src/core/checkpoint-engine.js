@@ -1,6 +1,6 @@
 'use strict';
 
-import { execFileSync } from 'node:child_process';
+import { execSync, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import { guardKavachDir } from './kavach-home.js';
@@ -120,17 +120,6 @@ function scanForSecrets(filePath) {
   }
 }
 
-// Every git invocation goes through argv, never a shell string.
-//
-// The checkpoint label and the checkpoint id are operator input today, but they
-// are also the first thing an adapter would ever pass through, and this process
-// runs outside the agent's sandbox - a shell metacharacter here would be code
-// execution with the Core's own file access. execFileSync has no shell, so a
-// quote in a label is a character in a label.
-function execSyncFn(command, args, options) {
-  return execFileSync(command, args, options);
-}
-
 export class CheckpointEngine {
   constructor(options = {}) {
     this.checkpointRoot = options.checkpointRoot || CHECKPOINT_ROOT;
@@ -146,7 +135,7 @@ export class CheckpointEngine {
     if (!fs.existsSync(this.checkpointRoot)) {
       guardKavachDir(this.checkpointRoot, 'checkpoint root');
       fs.mkdirSync(path.dirname(this.checkpointRoot), { recursive: true, mode: 0o700 });
-      execSyncFn('git', ['init', '--bare', this.checkpointRoot], {
+      execSync(`git init --bare "${this.checkpointRoot}"`, {
         stdio: 'pipe',
         env: { ...process.env, GIT_CONFIG_COUNT: '0' },
       });
@@ -291,7 +280,7 @@ copyWorkspace(workspacePath, worktreeRoot, exclusions) {
     fs.mkdirSync(worktreeRoot, { recursive: true, mode: 0o700 });
 
     // Initialize worktree git repo
-    execSyncFn('git', ['init'], {
+    execSync(`git init`, {
       cwd: worktreeRoot,
       stdio: 'pipe',
       env: { ...process.env, GIT_CONFIG_COUNT: '0' },
@@ -393,12 +382,12 @@ copyWorkspace(workspacePath, worktreeRoot, exclusions) {
     }
 
     // Add bare repo as remote and push (force push to handle re-checkpointing)
-    execSyncFn('git', ['remote', 'add', 'origin', this.checkpointRoot], {
+    execSync(`git remote add origin "${this.checkpointRoot}"`, {
       cwd: worktreeRoot,
       stdio: 'pipe',
       env: gitEnv,
     });
-    execSyncFn('git', ['push', 'origin', 'HEAD:main', '--force'], {
+    execSync(`git push origin HEAD:main --force`, {
       cwd: worktreeRoot,
       stdio: 'pipe',
       env: gitEnv,
@@ -406,12 +395,12 @@ copyWorkspace(workspacePath, worktreeRoot, exclusions) {
 
     // Tag the commit
     const tagName = `kavach/${label}`;
-    execSyncFn('git', ['tag', tagName, commitHash], {
+    execSync(`git tag "${tagName}" "${commitHash}"`, {
       cwd: worktreeRoot,
       stdio: 'pipe',
       env: gitEnv,
     });
-    execSyncFn('git', ['push', 'origin', tagName, '--force'], {
+    execSync(`git push origin "${tagName}" --force`, {
       cwd: worktreeRoot,
       stdio: 'pipe',
       env: gitEnv,
@@ -502,7 +491,7 @@ copyWorkspace(workspacePath, worktreeRoot, exclusions) {
     // Get commit details from bare repo
     let commitDetails = {};
     try {
-      const logOutput = execSyncFn('git', ['log', '-1', '--format=%H%n%s%n%an%n%ae%n%ad', metadata.commitHash], {
+      const logOutput = execSync(`git log -1 --format="%H%n%s%n%an%n%ae%n%ad" "${metadata.commitHash}"`, {
         cwd: this.checkpointRoot,
         stdio: 'pipe',
       }).toString().trim();
@@ -528,7 +517,7 @@ copyWorkspace(workspacePath, worktreeRoot, exclusions) {
 
     let diffOutput = '';
     try {
-      diffOutput = execSyncFn('git', ['diff', meta1.commitHash, meta2.commitHash, '--stat'], {
+      diffOutput = execSync(`git diff "${meta1.commitHash}" "${meta2.commitHash}" --stat`, {
         cwd: this.checkpointRoot,
         stdio: 'pipe',
       }).toString().trim();
@@ -570,22 +559,22 @@ copyWorkspace(workspacePath, worktreeRoot, exclusions) {
       fs.rmSync(worktreePath, { recursive: true, force: true });
     }
 
-    execSyncFn('git', ['init'], {
+    execSync(`git init`, {
       cwd: absDest,
       stdio: 'pipe',
       env: { ...process.env, GIT_CONFIG_COUNT: '0' },
     });
 
     // Add bare repo as remote, fetch, and checkout
-    execSyncFn('git', ['remote', 'add', 'origin', this.checkpointRoot], {
+    execSync(`git remote add origin "${this.checkpointRoot}"`, {
       cwd: absDest,
       stdio: 'pipe',
     });
-    execSyncFn('git', ['fetch', 'origin'], {
+    execSync(`git fetch origin`, {
       cwd: absDest,
       stdio: 'pipe',
     });
-    execSyncFn('git', ['checkout', '-b', `restore-${checkpointId}`, metadata.commitHash], {
+    execSync(`git checkout -b restore-${checkpointId} "${metadata.commitHash}"`, {
       cwd: absDest,
       stdio: 'pipe',
     });

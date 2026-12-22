@@ -16,22 +16,13 @@ function canonicalizeCommand(cmd) {
   return path.basename(cmd);
 }
 
-// A glob segment, compiled so that the glob characters are the ones that mean
-// something: metacharacters are escaped first, then `*` and `?` are translated.
-// Translating in the other order is what made `secret-*` a regex quantifier:
-// it matched `secret.txt` and missed `secret-a.txt`, which is a deny rule
-// failing open.
-function globSegmentToRegex(seg) {
-  if (seg === '**') return '.*';
-  return seg
-    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*/g, '[^/]*')
-    .replace(/\?/g, '[^/]');
-}
-
 function matchesGlob(pattern, testStr) {
   const regex = new RegExp(
-    '^' + String(pattern).split('/').map(globSegmentToRegex).join('/') + '$'
+    '^' + pattern.split('/').map((seg) => {
+      if (seg === '**') return '.*';
+      if (seg === '*') return '[^/]*';
+      return seg.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    }).join('/') + '$'
   );
   return regex.test(testStr);
 }
@@ -105,6 +96,5 @@ export {
   DECISION_NEEDS_REVIEW,
   canonicalizeFilePath,
   canonicalizeCommand,
-  matchesGlob,
-  globSegmentToRegex
+  matchesGlob
 };

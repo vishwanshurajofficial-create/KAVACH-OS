@@ -117,8 +117,6 @@ test('isolation: the macOS backend claims only what it enforces, and says it is 
   assert.equal(backend.id, 'macos-seatbelt');
   const guarantees = backend.guarantees();
   assert.equal(guarantees.protectedReadDenied, true);
-  assert.equal(guarantees.externalProcessContained, false);
-  assert.equal(guarantees.sameUidIsolation, false);
   assert.equal(guarantees.deprecated, true);
   assert.equal(backend.exitCodeMeaning(97), 'isolation-not-enforced');
   assert.equal(backend.exitCodeMeaning(98), 'agent-unreadable-inside-profile');

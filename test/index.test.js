@@ -469,7 +469,6 @@ describe('KavachCore integration', () => {
     const core = new KavachCore({
       workspaceRoot: '/workspace',
       dbPath,
-      pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
       psk: SYNTHETIC_PSK,
     });
     core.ipcServer.socketPath = socketPath;
@@ -528,7 +527,6 @@ describe('KavachCore integration', () => {
     const core = new KavachCore({
       workspaceRoot: '/workspace',
       dbPath,
-      pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
       psk: SYNTHETIC_PSK,
     });
     core.ipcServer.socketPath = socketPath;

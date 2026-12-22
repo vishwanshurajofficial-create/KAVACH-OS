@@ -94,24 +94,22 @@ Request (all fields required unless marked):
 `guarantees()`, `exitCodeMeaning()`, `profileFor(roots)`.
 
 - `guarantees()` must state what is actually enforced. The macOS backend claims
-  `protectedReadDenied: true`, and explicitly reports `externalProcessContained:
-  false`, `sameUidIsolation: false` and `deprecated: true`. A backend that cannot
-  claim the guarantee the session depends on means no session (`CLOSED`), not a
-  weaker session.
+  `protectedReadDenied: true` and `deprecated: true`; a backend that cannot claim
+  the guarantee the session depends on means no session (`CLOSED`), not a weaker
+  session.
 - Only `macos-seatbelt` exists in v1. App Sandbox and XPC were evaluated and
   rejected in Phase H0; the imported-vault model in Phase H2 is design-only.
 
 ## 6. Evidence
 
-Every decision appends one `runtime.capability` event. Current records are
-`kavach.evidence/v2`: a canonical record whose `payload` is nested and whose
-`recordHash` covers the canonical JSON, schema, session, sequence, time, actor,
-event type, policy provenance and payload. Core mints `eventId`, `timestampNs`
-and both sequences; caller request ids stay in the payload and are never the
-record id. Legacy v1 rows remain readable and verifiable, but new writes are v2.
+Every decision appends one `runtime.capability` event carrying, as flat keys
+(the recorder canonicalizer flattens): `contractVersion`, `requestId`,
+`adapterId`, `adapterVersion`, `sessionId`, `actorId`, `peerPid`, `peerUid`,
+`peerStart`, `operation`, `resourceType`, `resourcePath`, `decision`, `code`,
+`result`, `bytes` (ALLOW only).
 
-Attribution is mandatory: a record without the Core-assigned session/actor and
-the kernel-reported peer cannot be treated as attributable. `REQUIRED_ATTRIBUTION`
+Attribution is mandatory: `isAttributable()` fails a record without the
+Core-assigned session/actor and the kernel-reported peer. `REQUIRED_ATTRIBUTION`
 is the list, so a new field cannot be added on one side only.
 
 ## 7. Compatibility levels
@@ -135,26 +133,5 @@ An adapter, a runtime and a capability request can never: grant access, override
 policy, supply identity, read a secret, create a session without the Core,
 launch without the isolation backend, or declare itself protected by environment
 variable. `KAVACH_MANAGED=1` is a label; it is never proof. The proof of a
-managed process is kernel/`ps` agreement with the Core's own spawn record, and
-the proof of a release is a hash-chained event.
-
-## 9. Measured containment boundary (Stage 2E)
-
-The contract above describes the *managed* process (A1). It is not a claim about
-independent processes on the same machine:
-
-| Actor | Relationship to KAVACH | Measured |
-|---|---|---|
-| A1 | managed agent and descendants inside the Seatbelt profile | protected read/write and stage write denied |
-| A2 | independent process the agent causes the OS to launch | **not contained**; a native LaunchServices call from inside the profile starts a reader with `ppid=1` and the protected bytes are read |
-| A3 | unrelated same-UID process or debugger | **not isolated**; it can read/rewrite stage, evidence DB, policy, trust and the active marker |
-| F1 | concrete LaunchServices/NSWorkspace A2 pivot | reproduced; `/usr/bin/open` is denied, `NSWorkspace openURL` is not |
-
-Specific `(deny mach-lookup)` service names do not close F1. A blanket
-`(deny mach-lookup)` prevents this pivot from starting the app, but removes every
-mach service and has no workload-validated allowlist; it is not shipped. Same-UID
-mode/ownership (`0700`, `0600`, `0500`) is not a security boundary against A3.
-The only paths that would meet the independent-process claim are a separate
-execution identity (admin), an allowlisted default-deny mach profile validated
-against real Claude/Kilo work, or App Sandbox per agent (vendor-blocked). None is
-in this release. See `PHASE-SR2E-RUNTIME-CONTAINMENT.md`.
+managed process is `sandbox_check`/`ps` agreement with the Core's own spawn
+record, and the proof of a release is a hash-chained event.

@@ -14,7 +14,6 @@
 
 import fs from 'node:fs';
 import { createIPCClient, SOCKET_PATH } from '../ipc/ipc-server.js';
-import { writeOrBlock } from './hook-verdict.js';
 
 const TIMEOUT_MS = Number(process.env.KAVACH_HOOK_TIMEOUT_MS || 4000);
 
@@ -38,13 +37,14 @@ function decision(verdict, reason) {
   };
 }
 
-// Writing the answer and choosing what to do when it cannot be written are two
-// decisions, and the second one is a security decision (hook-verdict.js).
 function emit(payload) {
-  const result = writeOrBlock(payload, (text) => fs.writeSync(1, text));
-  // If stdout is gone there is nobody to tell, so the only safe answer is the
-  // blocking exit code. Exiting 1 here would let the tool run.
-  if (!result.written) process.exit(result.blockingExit);
+  try {
+    fs.writeSync(1, JSON.stringify(payload) + '\n');
+  } catch (_) {
+    // If stdout is gone there is nobody to tell; exit non-zero so the tool does
+    // not run on an unanswered question.
+    process.exit(1);
+  }
 }
 
 async function main() {

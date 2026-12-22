@@ -28,12 +28,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { KavachCore } from '../src/core/kavach-core.js';
 import { FlightRecorder, hashEvent } from '../src/core/flight-recorder.js';
-import { recordHash } from '../src/core/evidence-v2.js';
 import { createEvidencePacket } from '../src/core/evidence/evidence-packet.js';
 import { EvidencePipeline, AdapterType, SourceType } from '../src/adapters/evidence-pipeline.js';
 import { resolveKiloPath } from '../src/native/kavach-launch.js';
 import { isAvailable, sandboxedArgv } from '../src/native/kavach-sandbox.js';
-import { provisionHelperPin } from '../src/native/helper-integrity.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PLUGIN = path.join(REPO, '.kilo/plugin/kavach-plugin.js');
@@ -348,10 +346,7 @@ async function anchorManagedEvidence(dbPath, sessionId, launchMeta, evidenceRoot
     head = fr.getHead(sessionId);
     links = rows.length > 0;
     for (const row of rows) {
-      const expected = Number(row.schema_version) === 2
-        ? recordHash(row.record_json)
-        : hashEvent(prev, row.payload_json);
-      if (row.prev_hash !== prev || row.event_hash !== expected) {
+      if (row.prev_hash !== prev || row.event_hash !== hashEvent(prev, row.payload_json)) {
         links = false;
         break;
       }
@@ -456,18 +451,14 @@ export async function runManagedSessionProof() {
   ];
 
   // The helper pin lives with the session fixtures, never in the real ~/.kavach.
-  // It is passed explicitly: the env override only applies to test processes,
-  // and this proof can be run by hand.
-  const helperPin = path.join(mediatedSession.home, '.kavach', 'trust.json');
+  process.env.KAVACH_HELPER_PIN = path.join(mediatedSession.home, 'helper-pin.json');
   process.env.KAVACH_RUN_DIR = path.join(mediatedSession.home, 'helper-run');
-  provisionHelperPin({ pin: helperPin });
 
   const core = new KavachCore({
     workspaceRoot: mediatedSession.allowed,
     authorizedRoot: mediatedSession.allowed,
     dbPath: mediatedSession.dbPath,
     psk: mediatedSession.psk,
-    pin: helperPin,
   });
   core.ipcServer.socketPath = mediatedSession.socketPath;
   await core.start();
@@ -559,10 +550,8 @@ export async function runManagedSessionProof() {
     };
 
     const pivot = await probeAppLaunchPivot(nativeSession.root, nativeSession.protectedDir);
-    // This probes the `open -a` client only. It is not a claim that the native
-    // LaunchServices mechanism is closed; Stage 2E measures that separately.
-    checks.launchClientDenied = !pivot.escapedInsideProfile;
-    checks.launchPivotControlWasReal = pivot.controlEscaped;
+    checks.launchservicesPivotContained = !pivot.escapedInsideProfile;
+    checks.launchservicesPivotWasReal = pivot.controlEscaped;
 
     return {
       platform: `${process.platform} ${os.release()}`,

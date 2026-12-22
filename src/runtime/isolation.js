@@ -28,13 +28,12 @@ export function createSeatbeltBackend({ sandboxExec } = {}) {
     // Validates the protected-root set and produces the enforced plan for one
     // executable. Throws rather than returning a degraded plan: there is no
     // "unsandboxed" result from this function.
-    prepare({ executable, args = [], protectedRoots, readOnlyRoots } = {}) {
-      const plan = buildLaunchCommand({ kiloPath: executable, args, protectedRoots, readOnlyRoots, sandboxExec });
+    prepare({ executable, args = [], protectedRoots } = {}) {
+      const plan = buildLaunchCommand({ kiloPath: executable, args, protectedRoots, sandboxExec });
       return {
         backendId: 'macos-seatbelt',
         profile: plan.profile,
         protectedRoots: plan.roots,
-        readOnlyRoots: plan.readOnlyRoots,
         command: plan.command,
         args: plan.args,
         executable: plan.kiloPath,
@@ -54,8 +53,6 @@ export function createSeatbeltBackend({ sandboxExec } = {}) {
         launchClientDenied: true,        // /usr/bin/open, osascript, launchctl
         defaultDeny: false,              // allow-default plus targeted denies
         childEscapeProof: false,         // closed client set, not a proof of no other primitive
-        externalProcessContained: false, // Stage 2E/F1: LaunchServices can start a reader outside the profile
-        sameUidIsolation: false,         // Stage 2E/A3: one uid owns the state, so mode/ownership is not a boundary
         deprecated: true,                // Seatbelt is unmaintained on current macOS
       };
     },

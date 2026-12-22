@@ -46,7 +46,6 @@ describe('Listener Startup Failure', () => {
     const core = new KavachCore({
       workspaceRoot: '/tmp',
       dbPath,
-      pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
       psk: SYNTHETIC_PSK,
     });
     core.ipcServer.socketPath = socketPath;
@@ -95,7 +94,6 @@ describe('Listener Startup Failure', () => {
     const core = new KavachCore({
       workspaceRoot: '/tmp',
       dbPath,
-      pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
       psk: SYNTHETIC_PSK,
     });
     core.ipcServer.socketPath = socketPath;

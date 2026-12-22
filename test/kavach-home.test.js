@@ -19,7 +19,7 @@ import {
   productionKavachHome,
   isTestProcess,
 } from '../src/core/kavach-home.js';
-import { admitHelper, provisionHelperPin } from '../src/native/helper-integrity.js';
+import { admitHelper } from '../src/native/helper-integrity.js';
 import { provisionPSK } from '../src/ipc/ipc-server.js';
 
 const REPO = path.resolve(import.meta.dirname, '..');
@@ -96,25 +96,24 @@ test('guard: a normal product process is not a test process', () => {
 test('guard: the helper run directory is refused before anything is created', () => {
   const fakeHome = tempRoot('helper');
   const saved = process.env.KAVACH_REAL_HOME;
-  // The pin now has to exist before admission can reach the run-directory step
-  // (verification never creates trust state), so it is provisioned in a scratch
-  // directory. The guard this test is about still points into the fake home.
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-guard-pin-'));
-  const scratchPin = path.join(scratch, 'helper-pin.json');
-  provisionHelperPin({ pin: scratchPin });
+  const savedPin = process.env.KAVACH_HELPER_PIN;
   try {
     process.env.KAVACH_REAL_HOME = fakeHome;
     const runDir = path.join(fakeHome, '.kavach', 'run');
+    // A pin inside the same fake production home: the run directory guard has to
+    // stop the admission, and it has to stop it before mkdir.
+    process.env.KAVACH_HELPER_PIN = path.join(fakeHome, '.kavach', 'helper-pin.json');
     assert.throws(
-      () => admitHelper({ pin: scratchPin, run: runDir }),
+      () => admitHelper({ run: runDir }),
       (err) => err.code === GUARD_CODE,
     );
     assert.equal(fs.existsSync(runDir), false, 'the run directory must not be created');
   } finally {
     if (saved === undefined) delete process.env.KAVACH_REAL_HOME;
     else process.env.KAVACH_REAL_HOME = saved;
+    if (savedPin === undefined) delete process.env.KAVACH_HELPER_PIN;
+    else process.env.KAVACH_HELPER_PIN = savedPin;
     fs.rmSync(fakeHome, { recursive: true, force: true });
-    fs.rmSync(scratch, { recursive: true, force: true });
   }
 });
 

@@ -37,8 +37,7 @@ if (isolate) {
   // test root. An existing value wins: a test is allowed to choose its own.
   own('KAVACH_HOME', isolate);
   own('KAVACH_RUN_DIR', path.join(isolate, 'run'));
-  // The trust record is not an env override: it is provisioned explicitly below
-  // in the state directory the Core derives from KAVACH_DB_PATH.
+  own('KAVACH_HELPER_PIN', path.join(isolate, 'helper-pin.json'));
   own('KAVACH_DB_PATH', path.join(isolate, 'events.db'));
   own('KAVACH_IPC_SOCKET', path.join(isolate, 'kavach-core.sock'));
   own('KAVACH_EVIDENCE_ROOT', path.join(isolate, 'evidence'));
@@ -50,15 +49,6 @@ if (isolate) {
   own('KAVACH_AGGREGATOR_CURSOR_DIR', path.join(isolate, 'evidence', 'aggregator'));
   own('KAVACH_OBSERVER_LOG', path.join(isolate, 'observer', 'kilo-events.jsonl'));
   process.env.KAVACH_TEST_ISOLATION = '1';
-
-  // Stage 1: start-up verifies trust and never provisions it. Give the isolated
-  // Core the record it needs, from the helpers this checkout built.
-  try {
-    const { provisionHelperPin } = await import('../../src/native/helper-integrity.js');
-    provisionHelperPin({ pin: path.join(isolate, 'trust.json') });
-  } catch (_) {
-    // Helper not built: the Core's start-up refusal says what to run.
-  }
 
   const remove = () => {
     try {

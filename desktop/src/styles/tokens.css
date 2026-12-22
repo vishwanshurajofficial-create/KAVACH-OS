@@ -1,0 +1,207 @@
+/* Design tokens — see DESIGN.md. Authored in OKLCH, hex equivalents recorded
+   there for review. Every colour in the interface resolves from here. */
+
+:root {
+  color-scheme: dark;
+
+  /* Obsidian bench */
+  --bg: #090d0c;
+  --surface: #0f1513;
+  --raised: #141c19;
+  --raised-2: #18211d;
+  --line: #233029;
+  --line-soft: #1a241f;
+  --line-strong: #33443c;
+
+  --text: #e8eee9;
+  --muted: #93a29a;
+  /* 5.1:1 on --surface. The instrument labels are small, so this is not
+     allowed to sit on the 4.5:1 edge. */
+  --faint: #7c8b82;
+
+  /* Meaning, used sparingly */
+  --signal: #b6f26b;
+  --signal-dim: #6f9a3d;
+  --signal-wash: rgba(182, 242, 107, 0.1);
+  --jade: #8fc3a9;
+  --jade-wash: rgba(143, 195, 169, 0.09);
+  --amber: #e7b15c;
+  --amber-wash: rgba(231, 177, 92, 0.1);
+  --deny: #f0736e;
+  --deny-wash: rgba(240, 115, 110, 0.1);
+  --info: #79cbd8;
+  --info-wash: rgba(121, 203, 216, 0.1);
+
+  --line-ink: rgba(255, 255, 255, 0.04);
+  --shadow-overlay: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line-strong);
+
+  /* Type */
+  --font-sans: 'Archivo Variable', 'Archivo', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-display: 34px;
+  --fs-h1: 25px;
+  --fs-h2: 15px;
+  --fs-body: 13.5px;
+  --fs-sm: 12.5px;
+  --fs-micro: 11px;
+  --fs-label: 10px;
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+
+  /* Motion */
+  --t-fast: 120ms;
+  --t-base: 180ms;
+  --t-slow: 240ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  --rail-w: 236px;
+  --strip-h: 56px;
+  --row-h: 44px;
+  --canvas-max: 1240px;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f3ee;
+  --surface: #fbfaf6;
+  --raised: #f0efe8;
+  --raised-2: #e9e7de;
+  --line: #d6d4c8;
+  --line-soft: #e2e0d6;
+  --line-strong: #b9b7a9;
+
+  --text: #151a17;
+  --muted: #545e57;
+  --faint: #5c665f;
+
+  --signal: #3f6d17;
+  --signal-dim: #6f9a3d;
+  --signal-wash: rgba(63, 109, 23, 0.09);
+  --jade: #2f6a51;
+  --jade-wash: rgba(47, 106, 81, 0.08);
+  --amber: #8a5a12;
+  --amber-wash: rgba(138, 90, 18, 0.09);
+  --deny: #a8322f;
+  --deny-wash: rgba(168, 50, 47, 0.08);
+  --info: #1f6470;
+  --info-wash: rgba(31, 100, 112, 0.08);
+
+  --line-ink: rgba(0, 0, 0, 0.03);
+  --shadow-overlay: 0 18px 48px rgba(20, 25, 22, 0.18), 0 0 0 1px var(--line-strong);
+}
+
+[data-density='compact'] {
+  --row-h: 34px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-base: 0ms;
+    --t-slow: 0ms;
+  }
+}
+
+[data-motion='reduced'] {
+  --t-fast: 0ms;
+  --t-base: 0ms;
+  --t-slow: 0ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  font-variation-settings: 'wdth' 100;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--signal-wash);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--info);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+dt {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+  border: 3px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--line-strong);
+}

@@ -23,6 +23,11 @@ const FIXTURE = fileURLToPath(new URL('./fixtures/raw-managed-client.mjs', impor
 const PSK = 'launch-authority-synthetic-psk';
 const skip = !isAvailable() ? 'sandbox-exec unavailable' : false;
 
+if (!process.env.KAVACH_HELPER_PIN) {
+  process.env.KAVACH_HELPER_PIN = path.join(os.tmpdir(), `kavach-helper-pin-${process.pid}.json`);
+  process.env.KAVACH_RUN_DIR = path.join(os.tmpdir(), `kavach-helper-run-${process.pid}`);
+}
+
 describe('launch authority', () => {
   let dir;
   let core;
@@ -41,10 +46,8 @@ describe('launch authority', () => {
       workspaceRoot: dir,
       authorizedRoot: dir,
       dbPath: path.join(dir, 'events.db'),
-      pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
       psk: PSK,
       admissionTimeout: 300,
-      isolatedTestDb: true,
     });
     core.ipcServer.socketPath = socketPath;
     await core.start();

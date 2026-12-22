@@ -40,15 +40,7 @@ function waitForSocket(socketPath, timeout = 15000) {
   });
 }
 
-// The bridge under test lives in the Terminal 3 lab checkout, which is not part
-// of this repository. Point KAVACH_T3_LAB_DIR at it; when it is absent the two
-// tests that need it are reported as skipped, never as passed.
-const T3_LAB_DIR = process.env.KAVACH_T3_LAB_DIR
-  || path.join(os.homedir(), 'Projects/terminal3-adk-lab');
-const T3_LAB_AVAILABLE = fs.existsSync(path.join(T3_LAB_DIR, 'bridge/test-bridge.js'));
-const needsLab = T3_LAB_AVAILABLE ? false : `Terminal 3 lab checkout not found at ${T3_LAB_DIR} (set KAVACH_T3_LAB_DIR)`;
-
-describe('T3 End-to-End Integration', { skip: needsLab }, () => {
+describe('T3 End-to-End Integration', () => {
   let bridgeProcess;
   let testSocketPath;
   let testBridgeDir;
@@ -70,7 +62,7 @@ describe('T3 End-to-End Integration', { skip: needsLab }, () => {
 
       // Start the test bridge
       bridgeProcess = spawn(process.execPath, ['bridge/test-bridge.js'], {
-        cwd: T3_LAB_DIR,
+        cwd: '/Users/vishwanshuraj/Projects/terminal3-adk-lab',
         env: {
           KAVACH_T3_BRIDGE_SOCKET: testSocketPath,
           KAVACH_T3_BRIDGE_DIR: testBridgeDir,
@@ -307,7 +299,7 @@ describe('T3 End-to-End Integration', { skip: needsLab }, () => {
   it('G. Recovery after bridge restart', async () => {
     // Restart bridge
     bridgeProcess = spawn('node', ['bridge/test-bridge.js'], {
-      cwd: T3_LAB_DIR,
+      cwd: '/Users/vishwanshuraj/Projects/terminal3-adk-lab',
       env: {
         ...process.env,
         KAVACH_T3_BRIDGE_SOCKET: testSocketPath,

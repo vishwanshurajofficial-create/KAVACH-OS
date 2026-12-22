@@ -17,9 +17,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 
 const KILO = '/Applications/Kilo.app/Contents/Resources/kilo/darwin-arm64/bin/kilo';
-// Resolved from this file, not from a hardcoded checkout: the probe must run
-// from any clone.
-const PROJECT = path.resolve(import.meta.dirname, '..');
+const PROJECT = '/Users/vishwanshuraj/Desktop/KAVACH OS';
 const PLUGIN = path.join(PROJECT, '.kilo/plugin/kavach-plugin.js');
 
 function sse(res, chunks) {

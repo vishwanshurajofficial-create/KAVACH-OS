@@ -61,8 +61,6 @@ async function startCore({ root, protectedRoot }) {
     workspaceRoot: protectedRoot,
     authorizedRoot: protectedRoot,
     dbPath: path.join(root, 'events.db'),
-    pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
-    isolatedTestDb: true,
     psk: 'conformance-psk-not-a-secret',
   });
   await core.start();

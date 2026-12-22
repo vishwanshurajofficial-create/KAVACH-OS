@@ -3,9 +3,10 @@
 // Runtime-independent evidence metadata.
 //
 // This is a projection, not a schema change: it produces the payload keys for the
-// existing Flight Recorder, whose hash chain and serialisation are untouched. All
-// keys are flat because the recorder's canonicalizer keeps only top-level fields;
-// nesting would silently drop attribution.
+// existing Flight Recorder, whose hash chain is untouched. The flat resource*
+// fields remain for consumers built against earlier payloads. The nested
+// resource object is carried as well so the recorded evidence says which
+// resource the decision concerned; the recorder now serialises it canonically.
 
 import { CONTRACT_VERSION } from './contract.js';
 
@@ -27,8 +28,11 @@ export function runtimeEvidenceMetadata({
     peerStart: identity?.start ?? null,
     // What was asked for, and what the Core decided.
     operation: operation ?? null,
+    // Kept flat for backward compatibility; the nested form is the canonical
+    // description of the subject and is preserved by the recorder.
     resourceType: resource?.type ?? null,
     resourceValue: resource?.value ?? null,
+    resource: resource && typeof resource === 'object' ? { ...resource } : null,
     decision: decision ?? null,
     code: code ?? null,
     result: result ?? null,

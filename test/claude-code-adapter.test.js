@@ -50,8 +50,6 @@ async function startCore({ root, protectedRoot, policies }) {
     workspaceRoot: protectedRoot,
     authorizedRoot: protectedRoot,
     dbPath: path.join(root, 'events.db'),
-    pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
-    isolatedTestDb: true,
     psk: 'i-c-test-psk-not-a-secret',
   });
   await core.start();
@@ -218,11 +216,7 @@ test('descendant: kernel ancestry admits a child of a managed process, and only 
         catch (err) { process.stdout.write(JSON.stringify({ admitted: false, error: err.message })); }
         finally { try { c.close(); } catch (_) {} process.exit(0); }
       `], {
-        env: {
-          ...process.env,
-          KAVACH_IPC_SOCKET: core.ipcServer.getSocketPath(),
-          KAVACH_CORE_PUBLIC_KEY: core.responsePublicKey,
-        },
+        env: { ...process.env, KAVACH_IPC_SOCKET: core.ipcServer.getSocketPath() },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       let out = '';

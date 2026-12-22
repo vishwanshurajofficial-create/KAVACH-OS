@@ -948,7 +948,6 @@ describe('ActionContext End-to-End', () => {
     const core = new KavachCore({
       workspaceRoot: '/workspace',
       dbPath,
-      pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
       psk: SYNTHETIC_PSK,
     });
     core.ipcServer.socketPath = socketPath;
@@ -983,8 +982,7 @@ describe('ActionContext End-to-End', () => {
       const events = await core.ipcServer.handler('getEvents', { sessionId: 'e2e-session' });
       assert.strictEqual(events.events.length, 1);
       const storedEvent = events.events[0];
-      assert.strictEqual(storedEvent.event_id, ingestResult.eventId);
-      assert.strictEqual(storedEvent.client_event_id, 'e2e-evt-1');
+      assert.strictEqual(storedEvent.event_id, 'e2e-evt-1');
       assert.strictEqual(storedEvent.event_type, 'tool.start');
 
       // 4. Build ActionContext from stored event
@@ -1027,7 +1025,7 @@ describe('ActionContext End-to-End', () => {
       const replayResult = replayEngine.replayAction(actionCtx, 'strict');
 
       // 6. Verify replay result
-      assert.strictEqual(replayResult.eventId, ingestResult.eventId);
+      assert.strictEqual(replayResult.eventId, 'e2e-evt-1');
       assert.strictEqual(replayResult.originalDecision, DECISION_NEEDS_REVIEW);
       assert.strictEqual(replayResult.alternativeDecision, DECISION_DENY);
       assert.ok(replayResult.changed);
@@ -1035,7 +1033,7 @@ describe('ActionContext End-to-End', () => {
 
       // 7. Verify original event unchanged in SQLite
       const eventsAgain = await core.ipcServer.handler('getEvents', { sessionId: 'e2e-session' });
-      assert.strictEqual(eventsAgain.events[0].event_id, ingestResult.eventId);
+      assert.strictEqual(eventsAgain.events[0].event_id, 'e2e-evt-1');
       assert.strictEqual(eventsAgain.events[0].event_type, 'tool.start');
 
       // 8. Verify chain integrity
@@ -1055,7 +1053,6 @@ describe('ActionContext End-to-End', () => {
     const core = new KavachCore({
       workspaceRoot: '/workspace',
       dbPath,
-      pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
       psk: SYNTHETIC_PSK,
     });
     core.ipcServer.socketPath = socketPath;

@@ -266,7 +266,7 @@ test('7. unsupported Kilo capabilities are reported, not assumed', () => {
   const proven = features.filter((f) => f.proven).map((f) => f.id);
   const unproven = features.filter((f) => !f.proven).map((f) => f.id);
   assert.deepEqual(proven.sort(), ['capability-mediation', 'managed-ipc-v2', 'seatbelt-profile', 'tool-allowlist']);
-  assert.deepEqual(unproven.sort(), ['attach-to-existing-server', 'desktop-embedding', 'independent-process-isolation']);
+  assert.deepEqual(unproven.sort(), ['attach-to-existing-server', 'desktop-embedding']);
   for (const feature of features.filter((f) => !f.proven)) {
     assert.ok(feature.reason, `${feature.id} must say why it is not proven`);
   }

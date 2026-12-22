@@ -123,7 +123,14 @@ export class ReadBroker {
       eventId: crypto.randomUUID(),
       timestampNs: Date.now(),
     });
-    if (!result || result.status === 'corrupted') {
+    // The broker withholds bytes unless the proof row is durably inserted. A
+    // blocked INSERT surfaces as status 'unavailable'/'corrupted' rather than
+    // an exception, so status must be checked explicitly, not just catches.
+    if (!result
+      || result.status !== 'inserted'
+      || typeof result.eventId !== 'string'
+      || !Number.isSafeInteger(result.eventSeq)
+      || result.eventSeq <= 0) {
       throw denyError('EVIDENCE', 'evidence append failed');
     }
     return result;

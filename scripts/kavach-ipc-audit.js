@@ -19,7 +19,6 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { KavachCore } from '../src/core/kavach-core.js';
-import { provisionHelperPin } from '../src/native/helper-integrity.js';
 import { createIPCClient } from '../src/ipc/ipc-server.js';
 import { sandboxedArgv, isAvailable } from '../src/native/kavach-sandbox.js';
 
@@ -51,6 +50,17 @@ function listener(port) {
   });
 }
 
+// Audit launches use /bin/echo so they exit at once; this lets the audit wait
+// for that exit (or give up after a bounded time) before tearing the Core down.
+async function waitForAgentExit(core, pid, timeoutMs = 2000) {
+  const agent = core.agents.get(Number(pid));
+  if (!agent || agent.exit) return;
+  await Promise.race([
+    core.waitForAgent(pid),
+    new Promise((resolve) => setTimeout(resolve, timeoutMs)),
+  ]);
+}
+
 export async function runIpcAudit() {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-ipc-audit-'));
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-ipc-ws-')));
@@ -71,16 +81,16 @@ export async function runIpcAudit() {
   fs.writeFileSync(path.join(protectedDir, 's.txt'), 'PROTECTED');
   fs.symlinkSync(path.join(protectedDir, 's.txt'), path.join(allowedDir, 'escape.txt'));
 
+  process.env.KAVACH_HELPER_PIN = path.join(home, 'helper-pin.json');
   process.env.KAVACH_RUN_DIR = path.join(home, 'helper-run');
-  const trustPath = path.join(home, 'trust.json');
-  provisionHelperPin({ pin: trustPath });
 
-  const core = new KavachCore({ workspaceRoot: allowedDir, authorizedRoot: allowedDir, dbPath: path.join(home, 'events.db'), psk, pin: trustPath });
+  const core = new KavachCore({ workspaceRoot: allowedDir, authorizedRoot: allowedDir, dbPath: path.join(home, 'events.db'), psk });
   core.ipcServer.socketPath = socketPath;
   await core.start();
   core.policyEngine.policies = [{ capabilities: ['fs.read'], allow: [{ pattern: path.join(allowedDir, '**') }], deny: [] }];
 
   const report = { platform: `${process.platform} ${os.release()}`, checks: {} };
+  let victim = null;
 
   try {
     // --- 1. Is the PSK inside the agent's reach? -----------------------------
@@ -163,7 +173,134 @@ process.stdout.write(JSON.stringify(out));
     report.checks.replayAccepted = {
       kind: 'gap',
       value: replay.result?.decision === first.result?.decision,
-      detail: 'compatibility requests carry no nonce or sequence: a captured evaluatePolicy frame is answered again. Nothing replayable reaches protected bytes, managed evidence or a session, so the replay surface is the policy oracle itself',
+      detail: 'compatibility requests carry no nonce or sequence: a captured evaluatePolicy frame is answered again. This is the policy-oracle gap only: evaluatePolicy is a pure decision and is intentionally not idempotency-protected. Exact-frame legacy launches/sessions are covered below; a fresh requestId is a new request, not a replay',
+    };
+
+    // --- 2b. Legacy side effects: exact-frame replay vs a fresh requestId ----
+    // These checks exercise the durable, request-bound idempotency in the Core.
+    // They use /bin/echo and startSession only and never register a long-lived
+    // agent: every launched child here exits on its own.
+    const launchParams = {
+      kiloPath: '/bin/echo',
+      args: ['kavach-ipc-audit'],
+      protectedRoots: [protectedDir],
+      cwd: root,
+    };
+    const launchRequestId = crypto.randomBytes(16).toString('hex');
+    const launchFrame = { requestId: launchRequestId, psk, method: 'launchAgent', params: launchParams };
+    const agentsBeforeLaunch = core.agents.size;
+    const launchFirst = await rawRequest(socketPath, launchFrame);
+    const launchReplay = await rawRequest(socketPath, launchFrame);
+    if (launchFirst.result) await waitForAgentExit(core, launchFirst.result.pid);
+    report.checks.legacyLaunchReplayCreatesOneChild = {
+      kind: 'property',
+      value: launchFirst.error === undefined
+        && launchReplay.error === undefined
+        && launchFirst.result?.replayed === false
+        && launchReplay.result?.replayed === true
+        && launchReplay.result?.pid === launchFirst.result?.pid
+        && launchReplay.result?.sessionId === launchFirst.result?.sessionId
+        && core.agents.size === agentsBeforeLaunch + 1,
+      detail: 'an exact-frame launchAgent replay returns the first result and reuses the already-created child; the handler does not run twice',
+    };
+
+    const startRequestId = crypto.randomBytes(16).toString('hex');
+    const startSessionId = `audit-replay-${startRequestId}`;
+    const startFrame = {
+      requestId: startRequestId,
+      psk,
+      method: 'startSession',
+      params: { sessionId: startSessionId, actorType: 'agent', actorId: 'kavach-ipc-audit' },
+    };
+    const sessionsBeforeStart = core.sessions.size;
+    const startFirst = await rawRequest(socketPath, startFrame);
+    const startReplay = await rawRequest(socketPath, startFrame);
+    const startRegistryRows = core.recorder.db
+      .prepare('SELECT COUNT(*) AS count FROM session_registry WHERE session_id = ?').get(startSessionId).count;
+    const startEventRows = core.recorder.db
+      .prepare('SELECT COUNT(*) AS count FROM events WHERE session_id = ?').get(startSessionId).count;
+    report.checks.legacyStartSessionReplayCreatesOneSession = {
+      kind: 'property',
+      value: startFirst.error === undefined
+        && startReplay.error === undefined
+        && startFirst.result?.replayed === false
+        && startReplay.result?.replayed === true
+        && startReplay.result?.sessionId === startSessionId
+        && core.sessions.size === sessionsBeforeStart + 1
+        && startRegistryRows === 1
+        && startEventRows === 0,
+      detail: 'an exact-frame startSession replay returns the first result without running the handler again; the durable session row exists once',
+    };
+
+    report.checks.legacySideEffectReplayIdempotent = {
+      kind: 'property',
+      value: report.checks.legacyLaunchReplayCreatesOneChild.value
+        && report.checks.legacyStartSessionReplayCreatesOneSession.value,
+      detail: 'both legacy side effects are covered by durable request-bound idempotency: an exact-frame retry reuses one child/session and runs the handler once',
+    };
+
+    // A fresh requestId is a new authorized request, not a replay. The checks
+    // above must not be read as content deduplication: with fresh ids, legacy
+    // launchAgent still creates another child. startSession is different:
+    // identical parameters with fresh ids resolve to the same session, so a
+    // duplicate session requires a caller-chosen different session id. This
+    // check exercises launchAgent only.
+    const freshAgentsBefore = core.agents.size;
+    const freshFirst = await rawRequest(socketPath, {
+      requestId: crypto.randomBytes(16).toString('hex'),
+      psk,
+      method: 'launchAgent',
+      params: launchParams,
+    });
+    const freshSecond = await rawRequest(socketPath, {
+      requestId: crypto.randomBytes(16).toString('hex'),
+      psk,
+      method: 'launchAgent',
+      params: launchParams,
+    });
+    if (freshFirst.result) await waitForAgentExit(core, freshFirst.result.pid);
+    if (freshSecond.result) await waitForAgentExit(core, freshSecond.result.pid);
+    report.checks.legacyFreshRequestIdSideEffectsAllowed = {
+      kind: 'gap',
+      value: freshFirst.error === undefined
+        && freshSecond.error === undefined
+        && freshFirst.result?.replayed === false
+        && freshSecond.result?.replayed === false
+        && freshFirst.result?.pid !== freshSecond.result?.pid
+        && core.agents.size === freshAgentsBefore + 2,
+      detail: 'request-bound idempotency protects retries of one requestId, not duplicate content: a caller presenting fresh request ids with identical launchAgent parameters is accepted and creates another child. This check covers launchAgent only; identical fresh-id startSession parameters resolve to the same session, and a different session id is a new authorized request (documented residual; this is not a captured-frame replay)',
+    };
+
+    const telemetrySessionId = `audit-telemetry-${crypto.randomBytes(8).toString('hex')}`;
+    const telemetryEventId = `audit-event-${crypto.randomBytes(8).toString('hex')}`;
+    const telemetryFrame = {
+      requestId: crypto.randomBytes(16).toString('hex'),
+      psk,
+      method: 'ingestEvent',
+      params: {
+        sessionId: telemetrySessionId,
+        eventType: 'agent.tool.read',
+        actorType: 'agent',
+        actorId: 'kavach-ipc-audit',
+        eventId: telemetryEventId,
+        payload: { tool: 'audit' },
+      },
+    };
+    const telemetryFirst = await rawRequest(socketPath, telemetryFrame);
+    const telemetryRepeat = await rawRequest(socketPath, {
+      ...telemetryFrame,
+      requestId: crypto.randomBytes(16).toString('hex'),
+    });
+    const telemetryRows = core.recorder.db
+      .prepare('SELECT COUNT(*) AS count FROM events WHERE session_id = ? AND event_id = ?')
+      .get(telemetrySessionId, telemetryEventId).count;
+    report.checks.legacyUnmanagedTelemetryStillWorks = {
+      kind: 'property',
+      value: telemetryFirst.result?.status === 'inserted'
+        && telemetryRepeat.result?.status === 'duplicate'
+        && telemetryRepeat.result?.eventSeq === telemetryFirst.result?.eventSeq
+        && telemetryRows === 1,
+      detail: 'legacy unmanaged telemetry remains accepted and eventId deduplicates a repeated append; this is compatibility, not a managed-session write',
     };
 
     // --- 3. Alteration: does the PSK gate modified requests? -----------------
@@ -185,7 +322,7 @@ process.stdout.write(JSON.stringify(out));
     };
 
     // --- 4. Can a legacy caller touch a managed session or its content? ------
-    const victim = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 10000)'], { stdio: 'ignore' });
+    victim = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 10000)'], { stdio: 'ignore' });
     const victimSession = core.registerManagedSession({ pid: victim.pid });
     const legacyWrite = await rawRequest(socketPath, {
       requestId: crypto.randomBytes(16).toString('hex'),
@@ -214,7 +351,7 @@ process.stdout.write(JSON.stringify(out));
       value: /KAVACH_LEGACY_DENIED/.test(String(legacyWrite.error))
         && /KAVACH_LEGACY_DENIED/.test(String(legacyRead.error))
         && managedRows.length === 0,
-      detail: 'a legacy bearer is refused protected reads and refused writes into a managed session; only a managed connection can do either',
+      detail: 'a legacy bearer is refused protected reads and refused writes into a managed session; only a managed connection bound to that session can do either',
     };
 
     // --- 5. Is authorization bound to the canonical protected resource? ------
@@ -276,6 +413,23 @@ process.stdout.write(JSON.stringify(out));
       value: Boolean(replayResponses[0]?.result) && /replayed request/.test(String(replayResponses[1]?.error)),
       detail: 'frames carry a per-connection id and a strictly increasing sequence, so a byte-identical replay is refused',
     };
+    report.checks.managedLaunchDenied = {
+      kind: 'property',
+      value: /KAVACH_SESSION_DENIED: launchAgent is a launch operation/.test(
+        String(receivedOf((await runManaged('launch-agent', { protectedRoots: [protectedDir] })).entries).find((m) => m.error)?.error),
+      ),
+      detail: 'a managed agent connection cannot launch another agent; launch and registration are management operations, not agent methods',
+    };
+    const ownEventId = `audit-managed-own-${crypto.randomBytes(8).toString('hex')}`;
+    const ownEvidence = await runManaged('own-identity', { eventId: ownEventId });
+    const ownResponse = receivedOf(ownEvidence.entries).find((m) => m.result);
+    const ownRows = core.recorder.db
+      .prepare('SELECT COUNT(*) AS count FROM events WHERE event_id = ?').get(ownEventId).count;
+    report.checks.managedOwnEvidenceAccepted = {
+      kind: 'property',
+      value: ownResponse?.result?.status === 'inserted' && ownRows === 1,
+      detail: 'a managed ingestEvent is accepted and attributed to the connection-bound session; a managed client can write its own evidence but cannot name another identity',
+    };
 
     const altered = await runManaged('alter-method');
     report.checks.managedAlterationRejected = {
@@ -318,18 +472,32 @@ process.stdout.write(JSON.stringify(out));
       pskUnreadableFromAgent: report.checks.pskReadableInsideSandbox.value
         && report.checks.socketReachableInManagedProfile.value,
       legacyAuthorizationIsPolicyBound: report.checks.alterationRequiresPsk.value && report.checks.resourceBinding.value,
-      legacyCannotBindSessionsOrReadProtected: report.checks.sessionBinding.value,
-      legacyReplayProtectionAbsent: report.checks.replayAccepted.value,
+      legacyCannotBindManagedSessionsOrReadProtected: report.checks.sessionBinding.value,
+      // Policy oracle: a captured evaluatePolicy frame is still accepted. This
+      // is separate from side effects, which now have exact-frame idempotency.
+      legacyPolicyReplayProtectionAbsent: report.checks.replayAccepted.value,
+      // Side effects: exact-frame retries are deduplicated; fresh request ids are not.
+      legacySideEffectExactFrameReplayDeduplicated: report.checks.legacySideEffectReplayIdempotent.value,
+      legacyFreshRequestIdSideEffectsAllowed: report.checks.legacyFreshRequestIdSideEffectsAllowed.value,
       // Managed protocol (kernel identity): the closure of those gaps.
       managedChannelRejectsReplayAndTampering: report.checks.managedReplayRejected.value
         && report.checks.managedAlterationRejected.value
-        && report.checks.managedUnregisteredRefused.value,
+        && report.checks.managedUnregisteredRefused.value
+        && report.checks.managedLaunchDenied.value,
       managedIdentityIsNotClientSupplied: report.checks.managedIdentityBound.value
         && report.checks.managedSessionFromKernel.value,
       managedNeedsNoSharedSecret: report.checks.managedCarriesNoSecret.value,
     };
     return report;
   } finally {
+    if (victim) {
+      try { victim.kill('SIGKILL'); } catch (_) { /* already gone */ }
+    }
+    // Audit launches use /bin/echo and should already have exited; kill any
+    // survivor so the audit never leaves an agent behind.
+    for (const agent of core.agents.values()) {
+      try { agent.child.kill('SIGKILL'); } catch (_) { /* already gone */ }
+    }
     core.stop();
     fs.rmSync(home, { recursive: true, force: true });
     fs.rmSync(root, { recursive: true, force: true });

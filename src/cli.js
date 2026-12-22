@@ -11,33 +11,16 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { provisionPSK, readPSK, SOCKET_PATH, createIPCClient } from './ipc/ipc-server.js';
 import { describeLaunchExit } from './native/kavach-launch.js';
-import { provisionHelperPin, rotateCoreSigningKey } from './native/helper-integrity.js';
 import { createKiloAdapter, describeInstalledKilo } from './runtime/adapters/kilo.js';
 import {
   createClaudeCodeAdapter,
-  assertManagedClaudeArgs,
-  buildStagedClaudeConfig,
+  buildManagedSettings,
+  buildManagedMcpConfig,
   describeInstalledClaude,
 } from './runtime/adapters/claude-code.js';
-import {
-  createStageSession,
-  sealStageSession,
-  writeStageGeneratedFile,
-  cleanupStageSession,
-  cleanupStaleStageSessions,
-  markStageActive,
-} from './runtime/stage.js';
 import { ManagedExecutionSupervisor } from './runtime/supervisor.js';
 import { createSeatbeltBackend } from './runtime/isolation.js';
 import { processIdentity } from './ipc/peer-identity.js';
-import { productionKavachHome } from './core/kavach-home.js';
-import {
-  loadPolicyState,
-  publicPolicyStatus,
-  installPolicyFile,
-  reconcilePolicyInstall,
-  POLICY_FILENAME,
-} from './core/policy-config.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -55,28 +38,21 @@ function printUsage() {
   console.log('Usage: kavach <command>');
   console.log('');
   console.log('Commands:');
-  console.log('  provision-psk                   Create the IPC shared key');
-  console.log('  provision-helper-pin            Pin helper digests and bind the Core signing key (trust.json)');
-  console.log('  rotate-core-signing-key --yes   Replace the Core signing key and update trust.json');
   console.log('  health                          Check core health');
   console.log('  start-session [sessionId]       Start a recording session');
   console.log('  verify-chain <sessionId>        Verify event hash chain integrity');
   console.log('  count-events <sessionId>        Count events in a session');
   console.log('  get-events <sessionId>          List events in a session');
   console.log('  evaluate-policy <cap> <type> <val> Evaluate a policy decision');
-  console.log('  policy status                   Show protected policy status');
-  console.log('  policy validate <file>          Validate a policy document');
-  console.log('  policy install <file> --yes     Atomically install a validated policy');
   console.log('');
   console.log('Workspace evidence:');
   console.log('  sync-workspace --source deepai_observer_v1 [--dry-run] [--since <iso>]');
   console.log('                                  Record workspace mutations and anchor to T3');
   console.log('');
   console.log('Managed agent launch:');
-  console.log('  launch kilo --protect <dir> [--protect <dir>...] [--kilo <path>] [--core <socket>] -- [kilo args]');
-  console.log('  launch claude --protect <dir> [--protect <dir>...] [--claude <path>] -- [claude args]');
+  console.log('  launch kilo --protect <dir> [--protect <dir>...] [--kilo <path>] [--core <socket>] [--no-protect-kavach] -- [kilo args]');
+  console.log('  launch claude --protect <dir> [--protect <dir>...] [--claude <path>] [--session-dir <dir>] -- [claude args]');
   console.log('                                  Run a managed agent inside the KAVACH sandbox');
-  console.log('                                  (the KAVACH state directory is always protected)');
   console.log('');
   console.log('Checkpoint commands:');
   console.log('  checkpoint create [label]       Create a workspace checkpoint');
@@ -91,92 +67,10 @@ function printUsage() {
   process.exit(1);
 }
 
-// Policy administration is deliberately before the Core gate: it must not touch
-// the database, open a socket, or be reachable through managed IPC. The path is
-// fixed in protected state; there is no --path switch for the destination.
-function policyCommand() {
-  const args = process.argv.slice(3);
-  const subcommand = args[0];
-  const destination = path.join(productionKavachHome(), POLICY_FILENAME);
-
-  if (subcommand === 'status') {
-    const state = loadPolicyState(destination);
-    let install;
-    try {
-      install = reconcilePolicyInstall(destination);
-    } catch (err) {
-      install = { state: 'reconciliation-error', reason: err.message };
-      process.exitCode = 1;
-    }
-    console.log(JSON.stringify({ path: destination, ...publicPolicyStatus(state), install }, null, 2));
-    return;
-  }
-
-  if (subcommand === 'validate') {
-    const source = args[1];
-    if (!source) {
-      console.error('Usage: kavach policy validate <file>');
-      process.exitCode = 1;
-      return;
-    }
-    const state = loadPolicyState(source);
-    const valid = state.status === 'configured';
-    console.log(JSON.stringify({ path: path.resolve(source), valid, ...publicPolicyStatus(state) }, null, 2));
-    if (!valid) process.exitCode = 1;
-    return;
-  }
-
-  if (subcommand === 'install') {
-    const source = args[1];
-    if (!source || !args.includes('--yes')) {
-      console.error('Usage: kavach policy install <file> --yes');
-      process.exitCode = 1;
-      return;
-    }
-    try {
-      const installed = installPolicyFile(source, destination);
-      console.log(JSON.stringify(installed, null, 2));
-    } catch (err) {
-      if (err && err.code === 'POLICY_INSTALL_AUDIT_PENDING') {
-        console.error(`[KAVACH] policy bytes are installed (digest ${err.digest}), but the completion audit is pending; run policy status to reconcile: ${err.message}`);
-      } else {
-        console.error(`[KAVACH] policy install refused: ${err.message}`);
-      }
-      process.exitCode = 1;
-    }
-    return;
-  }
-
-  console.error('Usage: kavach policy <status|validate|install> ...');
-  process.exitCode = 1;
-}
-
 async function main() {
-  if (command === 'policy') {
-    policyCommand();
-    return;
-  }
-
   if (command === 'provision-psk') {
     provisionPSK();
     console.log('PSK provisioned successfully.');
-    return;
-  }
-
-  if (command === 'provision-helper-pin') {
-    // Explicit, deliberate re-pinning after the helper has been rebuilt or
-    // reviewed. Nothing in the connection path can reach this. First run also
-    // creates and binds the Core response signing key.
-    const record = provisionHelperPin();
-    console.log(JSON.stringify({ pinned: record }, null, 2));
-    return;
-  }
-
-  if (command === 'rotate-core-signing-key') {
-    // Rotation is operator-only. Running clients fail closed until relaunched
-    // with the new public key; there is no silent re-key on start-up.
-    const record = rotateCoreSigningKey({ confirm: process.argv.includes('--yes') });
-    console.log(JSON.stringify({ rotated: record }, null, 2));
     return;
   }
 
@@ -206,16 +100,7 @@ async function main() {
   }
 
   const core = new KavachCore({ workspaceRoot: process.cwd() });
-  // Read-only commands open the store only: they must never bind the
-  // production IPC socket. Helper trust is required to serve peers, not to
-  // read evidence.
-  try {
-    core.openStore();
-  } catch (err) {
-    console.error(`[KAVACH] ${err.message}`);
-    process.exitCode = 1;
-    return;
-  }
+  core.start();
   try {
     switch (command) {
       case 'health': {
@@ -438,7 +323,7 @@ async function main() {
         printUsage();
     }
   } finally {
-    core.stop();
+    await core.stop();
   }
 }
 
@@ -475,7 +360,7 @@ function connectAgentChannel(coreSocket) {
 // The whole managed chain, runtime-independent: the adapter declares, the
 // supervisor sequences and verifies against the kernel, and the Core creates the
 // process and binds the session. The supervisor never spawns anything itself.
-async function driveManagedRun({ client, adapter, roots, readOnlyRoots = [], stage = null, args, cwd = process.cwd() }) {
+async function driveManagedRun({ client, adapter, roots, args, cwd = process.cwd() }) {
   let launched = null;
   const supervisor = new ManagedExecutionSupervisor({
     launch: async (req) => {
@@ -486,8 +371,6 @@ async function driveManagedRun({ client, adapter, roots, readOnlyRoots = [], sta
         args: req.args,
         cwd: req.cwd || cwd,
         protectedRoots: req.protectedRoots,
-        readOnlyRoots,
-        stage,
         runtime: req.runtime,
       });
       launched = answer;
@@ -515,40 +398,27 @@ async function launch() {
   if (target === 'claude') return launchClaude(process.argv.slice(4));
   if (target !== 'kilo') {
     console.error('Usage: kavach launch kilo   --protect <dir> [--protect <dir>...] [--kilo <path>] -- [kilo args]');
-    console.error('       kavach launch claude --protect <dir> [--protect <dir>...] [--claude <path>] -- [claude args]');
+    console.error('       kavach launch claude --protect <dir> [--protect <dir>...] [--claude <path>] [--session-dir <dir>] -- [claude args]');
     return 1;
   }
 
   const protectedRoots = [];
   let kiloPath;
   let coreSocket = process.env.KAVACH_IPC_SOCKET || SOCKET_PATH;
+  let protectKavach = true;
   const kiloArgs = [];
   const rest = process.argv.slice(4);
 
-  const seen = new Set();
   for (let i = 0; i < rest.length; i += 1) {
-    const value = (flag) => {
-      const next = rest[++i];
-      // A following option is not a directory: --protect --kilo would otherwise
-      // protect a path literally named "--kilo" and silently drop the option.
-      if (!next || next.startsWith('--')) throw new Error(`${flag} requires a value`);
-      return next;
-    };
     const arg = rest[i];
     if (arg === '--') {
       kiloArgs.push(...rest.slice(i + 1));
       break;
     }
-    if (arg === '--protect') { protectedRoots.push(value('--protect')); continue; }
-    if (arg === '--kilo') { if (seen.has(arg)) throw new Error(`${arg} may be given only once`); seen.add(arg); kiloPath = value('--kilo'); continue; }
-    if (arg === '--core') { if (seen.has(arg)) throw new Error(`${arg} may be given only once`); seen.add(arg); coreSocket = value('--core'); continue; }
-    // Removed: dropping ~/.kavach from the profile also exposes the helper pin,
-    // which is what decides who the Core trusts. A managed launch always
-    // protects it. Refused by name rather than ignored, so a script that still
-    // passes it fails loudly instead of silently losing the guarantee.
-    if (arg === '--no-protect-kavach') {
-      throw new Error('--no-protect-kavach has been removed: a managed launch always protects the KAVACH state directory (evidence, PSK and helper pin)');
-    }
+    if (arg === '--protect') { protectedRoots.push(rest[++i]); continue; }
+    if (arg === '--kilo') { kiloPath = rest[++i]; continue; }
+    if (arg === '--core') { coreSocket = rest[++i]; continue; }
+    if (arg === '--no-protect-kavach') { protectKavach = false; continue; }
     kiloArgs.push(...rest.slice(i));
     break;
   }
@@ -558,14 +428,14 @@ async function launch() {
     // able to read is denied to it. The Core socket cannot live under the root
     // we deny, or the agent could not reach the Core at all.
     const kavachHome = path.join(os.homedir(), '.kavach');
-    // Unconditional: the state directory holds the evidence, the PSK and the
-    // helper pin. There is no managed launch in which the agent should be able
-    // to write any of them.
-    const socketDir = path.resolve(path.dirname(coreSocket));
-    if (socketDir === kavachHome || socketDir.startsWith(kavachHome + path.sep)) {
-      throw new Error(`Core socket ${coreSocket} is inside ${kavachHome}; start the Core on a socket outside it so the agent can still reach the Core while the PSK stays unreadable`);
+    let roots = protectedRoots;
+    if (protectKavach) {
+      const socketDir = path.resolve(path.dirname(coreSocket));
+      if (socketDir === kavachHome || socketDir.startsWith(kavachHome + path.sep)) {
+        throw new Error(`Core socket ${coreSocket} is inside ${kavachHome}; start the Core on a socket outside it so the agent can still reach the Core while the PSK stays unreadable`);
+      }
+      roots = [...protectedRoots, kavachHome];
     }
-    const roots = [...protectedRoots, kavachHome];
 
     // The Core owns the launch: it applies the profile and binds the session to
     // the process it creates, so this client never names a pid.
@@ -604,7 +474,7 @@ async function launch() {
   }
 }
 
-// kavach launch claude --protect <dir>... [--claude <path>] -- <claude args...>
+// kavach launch claude --protect <dir>... [--claude <path>] [--session-dir <dir>] -- <claude args...>
 //
 // Claude Code is launched the same way Kilo is, with one addition it needs: the
 // runtime reads its hooks from a settings file, so KAVACH writes that file into a
@@ -621,35 +491,23 @@ async function launchClaude(rest) {
   const protectedRoots = [];
   let claudePath;
   let coreSocket = process.env.KAVACH_IPC_SOCKET || SOCKET_PATH;
+  let protectKavach = true;
+  let sessionDir;
   let agentArgs = [];
   let sawSeparator = false;
 
-  const seen = new Set();
-  const once = (flag) => {
-    if (seen.has(flag)) throw new Error(`${flag} may be given only once`);
-    seen.add(flag);
-  };
   for (let i = 0; i < rest.length; i += 1) {
-    const value = (flag) => {
-      const next = rest[++i];
-      if (!next || next.startsWith('--')) throw new Error(`${flag} requires a value`);
-      return next;
-    };
     const arg = rest[i];
     if (arg === '--') {
       agentArgs = rest.slice(i + 1);
       sawSeparator = true;
       break;
     }
-    if (arg === '--protect') { protectedRoots.push(value('--protect')); continue; }
-    if (arg === '--claude') { once(arg); claudePath = value('--claude'); continue; }
-    if (arg === '--core') { once(arg); coreSocket = value('--core'); continue; }
-    if (arg === '--no-protect-kavach') {
-      throw new Error('--no-protect-kavach has been removed: a managed launch always protects the KAVACH state directory (evidence, PSK and helper pin)');
-    }
-    if (arg === '--session-dir') {
-      throw new Error('--session-dir is no longer used: managed settings are written to the protected stage');
-    }
+    if (arg === '--protect') { protectedRoots.push(rest[++i]); continue; }
+    if (arg === '--claude') { claudePath = rest[++i]; continue; }
+    if (arg === '--core') { coreSocket = rest[++i]; continue; }
+    if (arg === '--no-protect-kavach') { protectKavach = false; continue; }
+    if (arg === '--session-dir') { sessionDir = rest[++i]; continue; }
     agentArgs = rest.slice(i);
     sawSeparator = true;
     break;
@@ -658,66 +516,46 @@ async function launchClaude(rest) {
     agentArgs = [];
   }
 
-  let stage = null;
+  let createdDir = null;
   try {
     const kavachHome = path.join(os.homedir(), '.kavach');
-    // Unconditional, for the same reason as `launch kilo`: the state directory
-    // is Core trust state, not just key material.
-    const socketDir = path.resolve(path.dirname(coreSocket));
-    if (socketDir === kavachHome || socketDir.startsWith(kavachHome + path.sep)) {
-      throw new Error(`Core socket ${coreSocket} is inside ${kavachHome}; start the Core on a socket outside it so the agent can still reach the Core while the PSK stays unreadable`);
-    }
-    const roots = [...protectedRoots, kavachHome];
-
-    // Reclaim only sessions whose marker says the owner is gone. A live stage
-    // is skipped even when it is old (see cleanupStaleStageSessions).
-    try {
-      const stale = cleanupStaleStageSessions();
-      if (stale.failed.length > 0) {
-        console.error(`[KAVACH] stale stage cleanup failed for ${stale.failed.length} session(s)`);
+    let roots = protectedRoots;
+    if (protectKavach) {
+      const socketDir = path.resolve(path.dirname(coreSocket));
+      if (socketDir === kavachHome || socketDir.startsWith(kavachHome + path.sep)) {
+        throw new Error(`Core socket ${coreSocket} is inside ${kavachHome}; start the Core on a socket outside it so the agent can still reach the Core while the PSK stays unreadable`);
       }
-    } catch (err) {
-      console.error(`[KAVACH] stale stage scan skipped: ${err.message}`);
+      roots = [...protectedRoots, kavachHome];
     }
 
-    // Copy the exact Claude closure from the release manifest into a fresh
-    // session under ~/.kavach-stage. The agent may read and execute it; the
-    // Seatbelt profile denies writes to the whole stage root.
-    stage = createStageSession();
-    const nodePath = fs.realpathSync(process.execPath);
-    const config = buildStagedClaudeConfig({ stageDir: stage.dir, nodePath });
-    const settingsJson = JSON.stringify(config.settings, null, 2);
-    const mcpJson = JSON.stringify(config.mcp, null, 2);
-    const settingsHash = writeStageGeneratedFile(stage.dir, 'settings.json', settingsJson);
-    const mcpHash = writeStageGeneratedFile(stage.dir, 'mcp.json', mcpJson);
-    const sealed = sealStageSession(stage.dir, { 'settings.json': settingsHash, 'mcp.json': mcpHash });
-    const stageFiles = sealed.expectedFiles;
-    markStageActive(stage.dir);
-    const stageRef = { root: stage.root, dir: stage.dir, files: stageFiles };
+    // Session state lives outside every protected root, or the runtime could not
+    // read the settings that bind it. 0700: the hook path is not a public file.
+    const dir = sessionDir
+      ? (fs.mkdirSync(sessionDir, { recursive: true, mode: 0o700 }), path.resolve(sessionDir))
+      : (createdDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-claude-')), createdDir);
+    const settingsPath = path.join(dir, 'settings.json');
+    const mcpPath = path.join(dir, 'mcp.json');
+    // The bridges run where they are installed: they import the managed-channel
+    // client, and a copy in a session directory would break that import. The
+    // paths are absolute, so no project config can shadow them.
+    const hookScript = path.join(__dirname, 'native', 'kavach-claude-hook.js');
+    const serverScript = path.join(__dirname, 'native', 'kavach-mcp-serve.js');
+
+    fs.writeFileSync(settingsPath, JSON.stringify(buildManagedSettings({ hookScript, nodePath: process.execPath }), null, 2), { mode: 0o600 });
+    fs.writeFileSync(mcpPath, JSON.stringify(buildManagedMcpConfig({ serverScript, nodePath: process.execPath }), null, 2), { mode: 0o600 });
 
     const { client, waitExit } = connectAgentChannel(coreSocket);
     await client.connect();
 
     const adapter = createClaudeCodeAdapter({ claudePath });
     const argv = [
-      '--settings', config.settingsPath,
-      '--mcp-config', config.mcpPath,
+      '--settings', settingsPath,
+      '--mcp-config', mcpPath,
       '--strict-mcp-config',
       '--setting-sources', '',
       ...agentArgs,
     ];
-    // The only values that bind mediation. If a caller tries to add a second
-    // settings file or MCP config, refuse instead of letting the last flag win.
-    assertManagedClaudeArgs(argv);
-
-    const { run, launched } = await driveManagedRun({
-      client,
-      adapter,
-      roots,
-      readOnlyRoots: [stage.root],
-      stage: stageRef,
-      args: argv,
-    });
+    const { run, launched } = await driveManagedRun({ client, adapter, roots, args: argv });
     if (run.state !== 'READY') {
       client.close();
       console.error(`[KAVACH] launch refused: ${run.reason}`);
@@ -728,8 +566,7 @@ async function launchClaude(rest) {
     console.error(`[KAVACH] session=${launched.sessionId} actor=${launched.actorId}`);
     console.error(`[KAVACH] agent=${launched.agentPath}`);
     console.error(`[KAVACH] protected roots=${launched.protectedRoots.join(', ')}`);
-    console.error(`[KAVACH] staged runtime=${stage.dir}`);
-    console.error(`[KAVACH] mediation=settings:${config.settingsPath} mcp:${config.mcpPath}`);
+    console.error(`[KAVACH] mediation=settings:${settingsPath} mcp:${mcpPath}`);
     console.error(`[KAVACH] core=${coreSocket} (session bound to the process the Core created)`);
 
     const exit = await waitExit();
@@ -741,11 +578,10 @@ async function launchClaude(rest) {
     console.error(`[KAVACH] launch refused: ${err.message}`);
     return 1;
   } finally {
-    // A stage is only useful while this managed session lives: its settings
-    // point at the Core socket for this run. Remove it without following links.
-    if (stage) {
-      const cleanup = cleanupStageSession(stage.dir);
-      if (!cleanup.removed) console.error(`[KAVACH] stage cleanup failed: ${cleanup.error}`);
+    // The settings and bridges are only useful while the session lives. Leaving
+    // them behind would leave a hook path pointing at a dead Core.
+    if (createdDir) {
+      try { fs.rmSync(createdDir, { recursive: true, force: true }); } catch (_) { /* best effort */ }
     }
   }
 }

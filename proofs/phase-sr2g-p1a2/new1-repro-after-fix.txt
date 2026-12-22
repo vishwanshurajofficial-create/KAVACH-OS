@@ -1,3 +1,0 @@
-REJECTED  A: attacker anchor smuggled into verify()  [ok=false authorization=false reason=unexpected envelope property: anchor]
-REJECTED  B: attacker publicKey smuggled into verifyHistorical()  [ok=false authorization=false reason=unexpected envelope property: publicKey]
-RESULT: verifier rejects attacker-supplied trust material

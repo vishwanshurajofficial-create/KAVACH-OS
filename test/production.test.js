@@ -97,7 +97,7 @@ describe('Production path — real Core over a real socket', () => {
     let client;
     try {
       const psk = 'synthetic-test-key-0123456789abcdef';
-      core = new KavachCore({ workspaceRoot: sb.work, dbPath: sb.dbPath, pin: path.join(process.env.KAVACH_HOME, 'trust.json'), psk });
+      core = new KavachCore({ workspaceRoot: sb.work, dbPath: sb.dbPath, psk });
       core.ipcServer.socketPath = sb.socketPath;
       core.start();
 
@@ -145,7 +145,7 @@ describe('Production path — real Core over a real socket', () => {
     let good;
     try {
       const psk = 'right-key-abcdef';
-      core = new KavachCore({ workspaceRoot: sb.work, dbPath: sb.dbPath, pin: path.join(process.env.KAVACH_HOME, 'trust.json'), psk });
+      core = new KavachCore({ workspaceRoot: sb.work, dbPath: sb.dbPath, psk });
       core.ipcServer.socketPath = sb.socketPath;
       core.start();
 
@@ -174,7 +174,7 @@ describe('Production path — real Core over a real socket', () => {
     const sb = sandbox();
     let core;
     try {
-      core = new KavachCore({ workspaceRoot: sb.work, dbPath: sb.dbPath, pin: path.join(process.env.KAVACH_HOME, 'trust.json'), psk: 'k1' });
+      core = new KavachCore({ workspaceRoot: sb.work, dbPath: sb.dbPath, psk: 'k1' });
       core.ipcServer.socketPath = sb.socketPath;
       core.start();
 
@@ -195,7 +195,7 @@ describe('Production path — real Core over a real socket', () => {
   test('stop() removes the socket file', async () => {
     const sb = sandbox();
     try {
-      const core = new KavachCore({ workspaceRoot: sb.work, dbPath: sb.dbPath, pin: path.join(process.env.KAVACH_HOME, 'trust.json'), psk: 'k' });
+      const core = new KavachCore({ workspaceRoot: sb.work, dbPath: sb.dbPath, psk: 'k' });
       core.ipcServer.socketPath = sb.socketPath;
       core.start();
       assert.ok(fs.existsSync(sb.socketPath), 'socket must exist while running');

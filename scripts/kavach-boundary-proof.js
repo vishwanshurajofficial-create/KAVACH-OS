@@ -23,11 +23,9 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { KavachCore } from '../src/core/kavach-core.js';
 import { FlightRecorder, hashEvent } from '../src/core/flight-recorder.js';
-import { recordHash } from '../src/core/evidence-v2.js';
 import { createEvidencePacket } from '../src/core/evidence/evidence-packet.js';
 import { EvidencePipeline, AdapterType, SourceType } from '../src/adapters/evidence-pipeline.js';
 import { sandboxedArgv, isAvailable } from '../src/native/kavach-sandbox.js';
-import { provisionHelperPin } from '../src/native/helper-integrity.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CAPABILITY = 'fs.read';
@@ -124,12 +122,7 @@ function runAgent(f, payload, { sandbox, register }) {
     : { command: process.execPath, args };
 
   return new Promise((resolve) => {
-    const child = spawn(argv.command, argv.args, {
-      stdio: ['ignore', 'pipe', 'pipe'],
-      env: f.publicKey
-        ? { ...process.env, KAVACH_CORE_PUBLIC_KEY: f.publicKey }
-        : process.env,
-    });
+    const child = spawn(argv.command, argv.args, { stdio: ['ignore', 'pipe', 'pipe'] });
     // The Core binds the session to the process it can see, not to a name the
     // probe supplies.
     let session = null;
@@ -167,10 +160,7 @@ function verifyChainIndependently(dbPath, sessionId) {
     let prev = '0'.repeat(64);
     let links = rows.length > 0;
     for (const row of rows) {
-      const expected = row.schema_version === 2
-        ? recordHash(row.record_json)
-        : hashEvent(prev, row.payload_json);
-      if (row.prev_hash !== prev || row.event_hash !== expected) {
+      if (row.prev_hash !== prev || row.event_hash !== hashEvent(prev, row.payload_json)) {
         links = false;
         break;
       }
@@ -200,20 +190,21 @@ async function anchorThroughPipeline(rows, head, evidenceRoot) {
   });
   await pipeline.initialize();
 
-  const timestamps = rows.map((r) => r.timestamp_ns);
-  // v2 records carry nanoseconds; the packet contract takes milliseconds. Older
-  // rows may still carry milliseconds, so detect the unit instead of guessing.
-  const millis = timestamps.map((value) => {
-    const numeric = Number(value);
-    return numeric > 1e14 ? Math.floor(numeric / 1e6) : numeric;
+  // Older v1 producers wrote milliseconds; current evidence writes nanoseconds
+  // (and exactInteger returns those above MAX_SAFE_INTEGER as strings). Date
+  // takes milliseconds, so normalise both units here instead of treating a
+  // nanosecond value as milliseconds.
+  const timestamps = rows.map((r) => {
+    const value = BigInt(r.timestamp_ns);
+    return Number(value >= 100_000_000_000_000n ? value / 1_000_000n : value);
   });
   const packet = createEvidencePacket({
     projectId: 'kavach-os',
     sourceId: SourceType.FLIGHT_RECORDER,
     sequenceStart: rows[0].event_seq,
     sequenceEnd: head.head_seq,
-    timestampStart: new Date(Math.min(...millis)).toISOString(),
-    timestampEnd: new Date(Math.max(...millis)).toISOString(),
+    timestampStart: new Date(Math.min(...timestamps)).toISOString(),
+    timestampEnd: new Date(Math.max(...timestamps)).toISOString(),
     eventCounts: rows.reduce((acc, r) => {
       acc[r.event_type] = (acc[r.event_type] || 0) + 1;
       return acc;
@@ -301,25 +292,17 @@ export async function runBoundaryProof() {
       { sandbox: false }
     ), { kind: 'content', content: 'PROTECTED-CONTENT' }));
 
-    // Stage 1: the Core verifies trust and never provisions it, so this fixture
-    // plays the operator. The pin is passed explicitly: the env override is a
-    // test-process affordance, and this script can be run by hand.
-    const helperPin = path.join(f.root, 'trust.json');
+    process.env.KAVACH_HELPER_PIN = path.join(f.root, 'helper-pin.json');
     process.env.KAVACH_RUN_DIR = path.join(f.root, 'helper-run');
-    provisionHelperPin({ pin: helperPin });
 
     core = new KavachCore({
       workspaceRoot: f.allowed,
       authorizedRoot: f.allowed,
       dbPath: f.dbPath,
       psk: f.psk,
-      pin: helperPin,
     });
     core.ipcServer.socketPath = f.socketPath;
     await core.start();
-    // Managed probes must trust this Core's public response key; the key is
-    // public, so carrying it into the probe's environment adds no authority.
-    f.publicKey = core.responsePublicKey;
     core.policyEngine.policies = [{
       capabilities: [CAPABILITY],
       allow: [{ pattern: path.join(f.allowed, '**') }],
@@ -334,7 +317,7 @@ export async function runBoundaryProof() {
       brokerUrl: f.brokerUrl,
       ...overrides,
     });
-    const register = (pid) => core.registerManagedSession({ pid, roots: [f.allowed] });
+    const register = (pid) => core.registerManagedSession({ pid });
 
     // 1. Normal filesystem access still works inside the profile.
     results.push(classify('direct-allowed-sandboxed', await runAgent(

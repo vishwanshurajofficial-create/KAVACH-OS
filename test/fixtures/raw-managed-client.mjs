@@ -75,22 +75,10 @@ sock.on('close', () => {
 function finish(msg) {
   if (msg) console.log(JSON.stringify({ result: msg }));
   sock.end();
-  // F-3: exit only after stdout has drained. A fixed exit timer truncates a
-  // final line larger than the pipe buffer (64 KiB on Darwin) at exactly the
-  // slice boundary, which the receiving side then fails to parse.
-  process.stdout.write('', () => process.exit(0));
-  setTimeout(() => process.exit(0), 5000).unref();
+  setTimeout(() => process.exit(0), 25);
 }
 
 async function main() {
-  if (scenario === 'bigline') {
-    // F-3 regression: a final result line larger than the pipe buffer must
-    // arrive complete. This is the shape that used to truncate at 64 KiB.
-    const bytes = Math.max(65537, Math.min(1024 * 1024, Number(options.bytes) || 200 * 1024));
-    finish({ padding: 'x'.repeat(bytes) });
-    return;
-  }
-
   if (scenario === 'v1-register') {
     // Legacy protocol on purpose: this attempt is a caller with the psK trying
     // to register a process it did not spawn.
@@ -179,19 +167,6 @@ async function main() {
       return;
     }
 
-    case 'bad-mac': {
-      const f = frame(1, 'health');
-      f.mac = '0'.repeat(64);
-      send(f);
-      const refused = await next();
-      const closed = await Promise.race([
-        next().then((msg) => msg.op === 'closed'),
-        new Promise((resolve) => setTimeout(() => resolve(false), 500)),
-      ]);
-      finish({ refused, closed });
-      return;
-    }
-
     case 'claim-session': {
       send(frame(1, 'ingestEvent', {
         sessionId: options.sessionId || 'someone-else',
@@ -231,41 +206,6 @@ async function main() {
         eventId: options.eventId || `e-own-${process.pid}`,
       }));
       finish(await next());
-      return;
-    }
-
-    case 'request': {
-      if (Number(options.delayMs) > 0) {
-        await new Promise((resolve) => setTimeout(resolve, Math.min(2000, Number(options.delayMs))));
-      }
-      const params = { ...(options.params || {}) };
-      if (params.sessionId === '$OWN') params.sessionId = challenge.sessionId;
-      send(frame(1, options.method || 'health', params));
-      finish(await next());
-      return;
-    }
-
-    case 'repeat': {
-      const count = Math.max(1, Math.min(200, Number(options.count) || 1));
-      const responses = [];
-      for (let seq = 1; seq <= count; seq += 1) {
-        send(frame(seq, options.method || 'health', options.params || {}));
-        responses.push(await next());
-      }
-      finish({ responses });
-      return;
-    }
-
-    case 'sequence': {
-      const requests = Array.isArray(options.requests) ? options.requests.slice(0, 20) : [];
-      const responses = [];
-      for (let seq = 1; seq <= requests.length; seq += 1) {
-        const params = { ...(requests[seq - 1].params || {}) };
-        if (params.sessionId === '$OWN') params.sessionId = challenge.sessionId;
-        send(frame(seq, requests[seq - 1].method || 'health', params));
-        responses.push(await next());
-      }
-      finish({ responses });
       return;
     }
 

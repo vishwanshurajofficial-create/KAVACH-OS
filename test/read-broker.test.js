@@ -17,6 +17,12 @@ import { fileURLToPath } from 'node:url';
 import { KavachCore } from '../src/core/kavach-core.js';
 import { ReadBroker, CAPABILITY_FS_READ } from '../src/core/read-broker.js';
 
+// The pinned-helper store is machine state: keep it in a temp path so a test
+// never writes to the real ~/.kavach.
+if (!process.env.KAVACH_HELPER_PIN) {
+  process.env.KAVACH_HELPER_PIN = path.join(os.tmpdir(), `kavach-helper-pin-${process.pid}.json`);
+  process.env.KAVACH_RUN_DIR = path.join(os.tmpdir(), `kavach-helper-run-${process.pid}`);
+}
 
 const PSK = 'synthetic-broker-test-key-0123456789';
 const BROKER_CHILD = fileURLToPath(new URL('./fixtures/managed-broker-child.mjs', import.meta.url));
@@ -29,12 +35,9 @@ async function runManagedBroker(core, f, spec) {
     socketPath: f.socketPath,
     authorizedRoot: f.authorized,
     ...spec,
-  })], {
-    stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, KAVACH_CORE_PUBLIC_KEY: core.responsePublicKey },
-  });
+  })], { stdio: ['ignore', 'pipe', 'pipe'] });
 
-  const session = core.registerManagedSession({ pid: child.pid, roots: [f.authorized] });
+  const session = core.registerManagedSession({ pid: child.pid });
   let out = '';
   let err = '';
   child.stdout.on('data', (d) => { out += d; });
@@ -97,8 +100,6 @@ async function startCore(f) {
   const core = new KavachCore({
     workspaceRoot: f.authorized,
     dbPath: f.dbPath,
-    pin: path.join(process.env.KAVACH_HOME, 'trust.json'),
-    isolatedTestDb: true,
     psk: PSK,
   });
   core.ipcServer.socketPath = f.socketPath;

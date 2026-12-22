@@ -172,12 +172,16 @@ describe('FlightRecorder 64-bit timestamps', () => {
     });
   });
 
-  it('returns an empty list for an unknown or empty session', async () => {
+  it('an unknown session is explicitly empty, never verified', async () => {
     await withRecorder(async (recorder) => {
       assert.deepEqual(recorder.getEvents('no-such-session'), []);
       assert.deepEqual(recorder.getEvents('no-such-session', 10, 0), []);
       assert.equal(recorder.getHead('no-such-session'), undefined);
-      assert.equal(recorder.verifyChain('no-such-session').valid, true);
+      const chain = recorder.verifyChain('no-such-session');
+      assert.equal(chain.valid, false);
+      assert.equal(chain.state, 'empty');
+      assert.equal(chain.known, false);
+      assert.equal(chain.events, 0);
     });
   });
 

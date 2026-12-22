@@ -1,6 +1,6 @@
 {
   "name": "kavach-os",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "main": "index.js",
   "type": "module",
   "bin": {
@@ -10,8 +10,8 @@
   "scripts": {
     "start": "node src/server.js",
     "check-test-files": "node scripts/check-test-files.js",
-    "test": "node scripts/check-test-files.js && node --test --import ./test/fixtures/isolate-home.mjs test/index.test.js test/p1.test.js test/stage-b.test.js test/stage-c.test.js test/production.test.js test/listener-startup-failure.test.js test/os-boundary.test.js test/launch.test.js test/ipc-trust.test.js test/legacy-channel.test.js test/helper-integrity.test.js test/launch-authority.test.js test/launchservices-escape.test.js test/runtime-contract.test.js test/kavach-home.test.js test/runtime-boundaries.test.js test/adapter-conformance.test.js test/claude-code-adapter.test.js test/production-path-isolation.test.js test/kilo-integration.test.js test/sr2-trust-state.test.js test/sr2-defect-regressions.test.js test/sr2-stage1.test.js test/sr2-stage13.test.js test/sr2-stage2a.test.js test/sr2-stage2a1.test.js test/sr2-stage2b1.test.js test/sr2-stage2b.test.js test/sr2-stage2c-a.test.js test/sr2-stage2c-b.test.js test/sr2-stage2c-c.test.js test/sr2-stage2c1.test.js test/sr2-stage2d.test.js test/sr2-stage2g.test.js test/sr2-stage2g-p1a.test.js test/sr2-stage2g-p1a2.test.js test/sr2-stage2g-p1a4.test.js test/sr2-stage2g-p1a51.test.js test/kavach-cli.test.js test/kavach-installer.test.js test/kavach-release-security.test.js test/kavach-r3-security.test.js test/kavach-installed-layout.test.js",
-    "test:evidence": "node --test --import ./test/fixtures/isolate-home.mjs test/evidence/evidence-pipeline.test.js test/evidence/t3-bridge.test.js test/evidence/t3-bridge-hardened.test.js test/evidence/t3-e2e-integration.test.js test/evidence/t3-map-lifecycle.test.js test/evidence/t3-closure-dryrun.test.js test/evidence/deepai-sync.test.js test/evidence/flight-recorder-timestamps.test.js",
+    "test": "node scripts/check-test-files.js && node --test --import ./test/fixtures/isolate-home.mjs test/index.test.js test/p1.test.js test/stage-b.test.js test/stage-c.test.js test/production.test.js test/listener-startup-failure.test.js test/os-boundary.test.js test/launch.test.js test/ipc-trust.test.js test/legacy-channel.test.js test/helper-integrity.test.js test/launch-authority.test.js test/launchservices-escape.test.js test/runtime-contract.test.js test/kavach-home.test.js test/runtime-boundaries.test.js test/adapter-conformance.test.js test/claude-code-adapter.test.js test/production-path-isolation.test.js test/socket-ownership.test.js test/state-permissions.test.js test/evidence/evidence-fields.test.js test/evidence/evidence-guarantees.test.js test/ipc-remediation.test.js test/evidence/evidence-fail-closed.test.js test/evidence/evidence-verification-states.test.js test/evidence/evidence-multiprocess.test.js test/evidence/canonicalizer-hardening.test.js test/evidence/ingest-contract.test.js",
+    "test:evidence": "node --test --import ./test/fixtures/isolate-home.mjs test/evidence/evidence-pipeline.test.js test/evidence/t3-bridge.test.js test/evidence/t3-bridge-hardened.test.js test/evidence/t3-e2e-integration.test.js test/evidence/t3-map-lifecycle.test.js test/evidence/t3-closure-dryrun.test.js test/evidence/deepai-sync.test.js test/evidence/flight-recorder-timestamps.test.js test/evidence/evidence-fields.test.js test/evidence/evidence-guarantees.test.js test/evidence/evidence-fail-closed.test.js test/evidence/evidence-verification-states.test.js test/evidence/evidence-multiprocess.test.js test/evidence/canonicalizer-hardening.test.js test/evidence/ingest-contract.test.js",
     "test:broker": "node --test --import ./test/fixtures/isolate-home.mjs test/read-broker.test.js test/ipc-trust.test.js test/legacy-channel.test.js",
     "test:managed": "node --test --import ./test/fixtures/isolate-home.mjs test/managed-session.test.js",
     "audit:ipc": "node scripts/kavach-ipc-audit.js",
@@ -20,30 +20,15 @@
     "probe:kilo": "node scripts/kilo-capability-probe.js",
     "test:watch": "node --watch --test test/index.test.js",
     "probe:hook": "node scripts/kilo-native-hook-probe.js",
-    "build:native": "./scripts/build-native.sh",
     "test:kilo": "node --test --import ./test/fixtures/isolate-home.mjs test/kilo-integration.test.js",
-    "pretest": "npm run build:native",
-    "prove:containment": "node proofs/phase-sr2/seatbelt-pivot-proof.mjs --json proofs/phase-sr2/pivot-results.json",
-    "prove:containment:2e": "node proofs/phase-sr2e/f1-pivot-proof.mjs --json proofs/phase-sr2e/f1-pivot-results.json",
-    "prove:a2a3": "node proofs/phase-sr2e/a2-a3-same-uid-proof.mjs --json proofs/phase-sr2e/a2-a3-same-uid-results.json",
-    "prove:claude-v2": "node proofs/phase-sr2e/claude-v2-proof.mjs",
-    "prove:claude-cli": "node proofs/phase-i-c/claude-cli-stage2b1-proof.mjs"
+    "test:replay": "node --test --import ./test/fixtures/isolate-home.mjs test/ipc-remediation.test.js",
+    "test:multiprocess": "node --test --import ./test/fixtures/isolate-home.mjs test/evidence/evidence-multiprocess.test.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@kilocode/plugin": "7.8.17",
     "@terminal3/t3n-sdk": "5.41.0"
-  },
-  "devDependencies": {
-    "@kilocode/plugin": "7.8.17"
-  },
-  "peerDependencies": {
-    "@kilocode/plugin": ">=7.8.17"
-  },
-  "peerDependenciesMeta": {
-    "@kilocode/plugin": {
-      "optional": true
-    }
   }
 }

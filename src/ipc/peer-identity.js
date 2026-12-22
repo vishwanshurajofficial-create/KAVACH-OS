@@ -16,13 +16,9 @@ const admitted = new Map();
 function helper(options = {}) {
   const file = helperPath(options.helper);
   const pin = pinPath(options.pin);
-  // The run directory is part of the admission identity: the same pinned bytes
-  // copied into two places are two executable paths, and the Core must know
-  // which one it is allowed to execute.
-  const run = options.run || process.env.KAVACH_RUN_DIR || '';
-  const key = `${file}\u0000${pin}\u0000${run}`;
+  const key = `${file}\u0000${pin}`;
   if (admitted.has(key)) return admitted.get(key);
-  const result = admitHelper({ helper: file, pin, run: options.run });
+  const result = admitHelper({ helper: file, pin });
   admitted.set(key, result);
   return result;
 }

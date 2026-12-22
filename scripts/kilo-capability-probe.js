@@ -141,9 +141,7 @@ async function main() {
   const outIndex = process.argv.indexOf('--out');
   const outPath = outIndex !== -1 ? process.argv[outIndex + 1] : null;
 
-  // Resolved from this file: a probe that only works in one checkout is not a
-  // reproducible probe.
-  const projectDir = path.resolve(import.meta.dirname, '..');
+  const projectDir = '/Users/vishwanshuraj/Desktop/KAVACH OS';
   const pluginPath = path.join(projectDir, '.kilo/plugin/kavach-plugin.js');
 
   const runs = [];
