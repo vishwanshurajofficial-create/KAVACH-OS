@@ -3,12 +3,14 @@
 import { EvidenceAnchorAdapter } from '../core/evidence/evidence-anchor.js';
 import { LocalFileAnchorAdapter } from './local/local-file-anchor-adapter.js';
 import { Terminal3AnchorAdapter } from './t3/terminal3-anchor-adapter.js';
+import { T3AgentAnchorAdapter } from './t3/t3-agent-anchor-adapter.js';
 import { T3BridgeMapStore } from './t3/t3-bridge-map-store.js';
 import { createEvidenceMapStore } from './t3/evidence-map-store.js';
 
 export const AdapterType = {
   LOCAL: 'local',
-  T3: 't3'
+  T3: 't3',
+  T3_AGENT: 't3-agent'
 };
 
 export const SourceType = {
@@ -21,6 +23,10 @@ export function createEvidenceAdapter(type, config = {}) {
   switch (type) {
     case AdapterType.LOCAL:
       return new LocalFileAnchorAdapter(config);
+    case AdapterType.T3_AGENT:
+      // Optional and fail-closed: a delegated agent can only `check`; it never
+      // anchors evidence or participates in policy evaluation.
+      return new T3AgentAnchorAdapter(config);
     case AdapterType.T3:
       // If mapStore is provided, use it directly
       if (config.mapStore) {

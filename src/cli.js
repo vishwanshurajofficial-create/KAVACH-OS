@@ -48,6 +48,8 @@ function printUsage() {
   console.log('Workspace evidence:');
   console.log('  sync-workspace --source deepai_observer_v1 [--dry-run] [--since <iso>]');
   console.log('                                  Record workspace mutations and anchor to T3');
+  console.log('  t3 <status|agent-status|describe|check|verify>');
+  console.log('                                  Terminal 3 agent integration (testnet, read-only)');
   console.log('');
   console.log('Managed agent launch:');
   console.log('  launch kilo --protect <dir> [--protect <dir>...] [--kilo <path>] [--core <socket>] [--no-protect-kavach] -- [kilo args]');
@@ -79,6 +81,14 @@ async function main() {
   if (command === 'sync-workspace') {
     const { syncWorkspace } = await import('../scripts/sync-deepai-t3.mjs');
     process.exitCode = await syncWorkspace(process.argv.slice(3));
+    return;
+  }
+
+  // T3 agent commands are read-only and must not construct a Core or touch the
+  // live IPC socket.
+  if (command === 't3') {
+    const { runT3AgentCommand } = await import('../scripts/t3-agent-cli.js');
+    process.exitCode = await runT3AgentCommand(process.argv.slice(3));
     return;
   }
 
